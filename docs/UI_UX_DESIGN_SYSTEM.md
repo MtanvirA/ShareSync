@@ -1,6 +1,6 @@
 # ShareSync UI/UX Design System
 
-**Status:** Product direction confirmed; Stage 1 implementation pending  
+**Status:** Product direction confirmed; favicon and SVG navigation sprite scaffolded; Stage 1 page integration pending  
 **Visual theme:** Seashell Garnet Afternoon  
 **Navigation:** Horizontal top navigation (confirmed; no left sidebar)  
 **Typography:** Google Sans  
@@ -136,6 +136,8 @@ Deliver:
 
 ### Distinct SVG navigation icons
 
+A starter SVG sprite has been created at `frontend/assets/icons/sharesync-icons.svg`. It contains semantic symbols for the main pages and shared controls. A standalone brand favicon has been created at `frontend/favicon.svg`. Stage 1 must integrate and browser-test both assets rather than recreating them without reason.
+
 Each navigation destination gets its own semantically accurate SVG icon, using one consistent visual system:
 - 24×24 viewBox.
 - Consistent stroke width (approximately 1.75–1.9).
@@ -165,7 +167,7 @@ Suggested icon semantics:
 - Login: sign-in arrow.
 - Registration: user-plus.
 
-A single shared SVG sprite is acceptable if its external `<use>` behavior is verified in the actual supported browsers. Inline SVGs are also acceptable. Avoid a different icon family or style on each page.
+Use the existing same-origin SVG sprite with `<svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#overview"></use></svg>` as the preferred implementation. Define the size, stroke, fill and currentColor behavior in shared CSS. Verify external `<use>` behavior in actual supported browsers. Inline SVGs are acceptable where a page-specific graphic requires them. Avoid a different icon family or style on each page.
 
 ## 6. Shape, borders and elevation
 

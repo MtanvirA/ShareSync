@@ -984,14 +984,13 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
 
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
         const isUp = (perf.netChange || 0) >= 0;
-        const strokeColor = isUp ? (isDark ? "#10B981" : "#16A34A") : (isDark ? "#F43F5E" : "#DC2626");
-        const gradTop = isUp ? (isDark ? "rgba(16, 185, 129, 0.22)" : "rgba(22, 163, 74, 0.16)") : (isDark ? "rgba(244, 63, 94, 0.22)" : "rgba(220, 38, 38, 0.16)");
-        const gradBottom = isUp ? "rgba(16, 185, 129, 0.0)" : "rgba(244, 63, 94, 0.0)";
+        const strokeColor = isUp ? (isDark ? "#38B980" : "#168052") : (isDark ? "#E1706A" : "#B64B46");
+        const fillColor = isUp ? (isDark ? "rgba(56, 185, 128, 0.10)" : "rgba(22, 128, 82, 0.08)") : (isDark ? "rgba(225, 112, 106, 0.10)" : "rgba(182, 75, 70, 0.08)");
+        const gridColor = isDark ? "rgba(238, 242, 238, 0.06)" : "rgba(32, 41, 35, 0.06)";
+        const tickColor = isDark ? "#8E9C94" : "#6C7870";
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         const ctx = canvas.getContext("2d");
-        const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-        gradient.addColorStop(0, gradTop);
-        gradient.addColorStop(1, gradBottom);
 
         portfolioChart = new Chart(ctx, {
           type: "line",
@@ -1001,20 +1000,21 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
               label: "Portfolio Value",
               data: values,
               borderColor: strokeColor,
-              borderWidth: 2.5,
-              backgroundColor: gradient,
+              borderWidth: 2,
+              backgroundColor: fillColor,
               fill: true,
-              tension: 0.35,
-              pointRadius: values.length > 30 ? 0 : 3.5,
-              pointHoverRadius: 6,
+              tension: 0.25,
+              pointRadius: values.length > 30 ? 0 : 3,
+              pointHoverRadius: 5,
               pointBackgroundColor: strokeColor,
-              pointBorderColor: isDark ? "#111726" : "#ffffff",
+              pointBorderColor: isDark ? "#18201C" : "#FFFFFF",
               pointBorderWidth: 2
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: reduceMotion ? false : { duration: 450 },
             interaction: {
               intersect: false,
               mode: "index"
@@ -1022,15 +1022,15 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: isDark ? "rgba(17, 23, 38, 0.95)" : "rgba(15, 23, 42, 0.95)",
-                titleColor: isDark ? "#F8FAFC" : "#FFFFFF",
-                bodyColor: isDark ? "#E2E8F0" : "#FFFFFF",
-                borderColor: isDark ? "rgba(255, 255, 255, 0.12)" : "transparent",
-                borderWidth: isDark ? 1 : 0,
-                titleFont: { size: 12, weight: "600" },
-                bodyFont: { size: 12 },
+                backgroundColor: isDark ? "#1F2924" : "#202923",
+                titleColor: "#FFFFFF",
+                bodyColor: "#EEF2EE",
+                borderColor: isDark ? "#3B4B43" : "#202923",
+                borderWidth: 1,
+                titleFont: { family: "IBM Plex Sans, sans-serif", size: 12, weight: "600" },
+                bodyFont: { family: "IBM Plex Mono, monospace", size: 12 },
                 padding: 10,
-                cornerRadius: 8,
+                cornerRadius: 6,
                 displayColors: false,
                 callbacks: {
                   label: context => "Value: ৳" + Number(context.parsed.y).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -1041,19 +1041,19 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
               x: {
                 grid: { display: false },
                 ticks: {
-                  font: { size: 11 },
-                  color: isDark ? "#94A3B8" : "#64748b",
+                  font: { family: "IBM Plex Sans, sans-serif", size: 11 },
+                  color: tickColor,
                   maxTicksLimit: 7
                 }
               },
               y: {
                 grid: {
-                  color: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(226, 232, 240, 0.7)",
+                  color: gridColor,
                   drawBorder: false
                 },
                 ticks: {
-                  font: { size: 11 },
-                  color: isDark ? "#94A3B8" : "#64748b",
+                  font: { family: "IBM Plex Mono, monospace", size: 11 },
+                  color: tickColor,
                   callback: value => "৳" + (value >= 1000 ? (value / 1000).toFixed(0) + "k" : value)
                 }
               }
@@ -1072,11 +1072,11 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
       if (holdingsLabelEl) holdingsLabelEl.textContent = summary.holdingsCount === 1 ? "holding" : "holdings";
 
       const sectors = d.sectorAllocation || [];
-      const palette = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4", "#6366f1", "#14b8a6", "#64748b"];
+      const palette = ["#1E4D3B", "#2B5B6C", "#4A7C6F", "#946D2E", "#5B7A8C", "#6B8E6E", "#7B6B52", "#5D6A63", "#849087"];
 
       if (allocListEl) {
         if (sectors.length === 0) {
-          if (donut) donut.style.background = "#e2e8f0";
+          if (donut) donut.style.background = "var(--ss-border, #E2E6DF)";
           allocListEl.innerHTML = `<div class="text-center text-muted py-3">No sector allocations yet.</div>`;
         } else {
           let gradientParts = [];
@@ -1270,8 +1270,8 @@ function getStoredThemePreference() {
 
 function updateChartsForTheme(theme) {
   const isDark = theme === "dark";
-  const gridColor = isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(226, 232, 240, 0.7)";
-  const textColor = isDark ? "#94A3B8" : "#64748B";
+  const gridColor = isDark ? "rgba(238, 242, 238, 0.06)" : "rgba(32, 41, 35, 0.06)";
+  const textColor = isDark ? "#8E9C94" : "#6C7870";
 
   if (typeof Chart !== "undefined") {
     Chart.defaults.color = textColor;
@@ -1287,18 +1287,13 @@ function updateChartsForTheme(theme) {
         const lastVal = ds.data[ds.data.length - 1] || 0;
         const isUp = lastVal >= firstVal;
 
-        const strokeColor = isUp ? (isDark ? "#10B981" : "#16A34A") : (isDark ? "#F43F5E" : "#DC2626");
-        const gradTop = isUp ? (isDark ? "rgba(16, 185, 129, 0.22)" : "rgba(22, 163, 74, 0.16)") : (isDark ? "rgba(244, 63, 94, 0.22)" : "rgba(220, 38, 38, 0.16)");
-        const gradBottom = isUp ? "rgba(16, 185, 129, 0.0)" : "rgba(244, 63, 94, 0.0)";
-
-        const gradient = portfolioChart.ctx.createLinearGradient(0, 0, 0, 220);
-        gradient.addColorStop(0, gradTop);
-        gradient.addColorStop(1, gradBottom);
+        const strokeColor = isUp ? (isDark ? "#38B980" : "#168052") : (isDark ? "#E1706A" : "#B64B46");
+        const fillColor = isUp ? (isDark ? "rgba(56, 185, 128, 0.10)" : "rgba(22, 128, 82, 0.08)") : (isDark ? "rgba(225, 112, 106, 0.10)" : "rgba(182, 75, 70, 0.08)");
 
         ds.borderColor = strokeColor;
-        ds.backgroundColor = gradient;
+        ds.backgroundColor = fillColor;
         ds.pointBackgroundColor = strokeColor;
-        ds.pointBorderColor = isDark ? "#111726" : "#ffffff";
+        ds.pointBorderColor = isDark ? "#18201C" : "#FFFFFF";
       }
       if (portfolioChart.options?.scales?.x) {
         if (portfolioChart.options.scales.x.ticks) portfolioChart.options.scales.x.ticks.color = textColor;
@@ -1308,9 +1303,9 @@ function updateChartsForTheme(theme) {
         if (portfolioChart.options.scales.y.grid) portfolioChart.options.scales.y.grid.color = gridColor;
       }
       if (portfolioChart.options?.plugins?.tooltip) {
-        portfolioChart.options.plugins.tooltip.backgroundColor = isDark ? "rgba(17, 23, 38, 0.95)" : "rgba(15, 23, 42, 0.95)";
-        portfolioChart.options.plugins.tooltip.borderColor = isDark ? "rgba(255, 255, 255, 0.12)" : "transparent";
-        portfolioChart.options.plugins.tooltip.borderWidth = isDark ? 1 : 0;
+        portfolioChart.options.plugins.tooltip.backgroundColor = isDark ? "#1F2924" : "#202923";
+        portfolioChart.options.plugins.tooltip.borderColor = isDark ? "#3B4B43" : "#202923";
+        portfolioChart.options.plugins.tooltip.borderWidth = 1;
       }
       portfolioChart.update();
     } catch (_) {}

@@ -1,0 +1,127 @@
+/* ShareSync Page Styles — Company Research Profile (company.html) */
+
+.ss-breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ss-text-secondary);
+  margin-bottom: var(--ss-space-4);
+  flex-wrap: wrap;
+}
+
+.ss-breadcrumb-bar a {
+  color: var(--ss-text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.ss-breadcrumb-bar a:hover {
+  color: var(--ss-primary);
+}
+
+.ss-breadcrumb-bar .is-current {
+  color: var(--ss-ink);
+  font-weight: 600;
+}
+
+/* Company Identity Hero Panel */
+.company-hero-card {
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-lg);
+  box-shadow: var(--ss-shadow-xs);
+  padding: var(--ss-space-5) var(--ss-space-6);
+  margin-bottom: var(--ss-space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ss-space-4);
+  flex-wrap: wrap;
+}
+
+.company-hero-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--ss-radius-md);
+  background: var(--ss-primary-tint);
+  color: var(--ss-primary);
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .company-hero-logo {
+  color: var(--ss-lagoon);
+}
+
+.company-hero-price {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ss-ink);
+  line-height: 1.15;
+}
+
+.ss-company-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: var(--ss-space-5);
+}
+
+.ss-company-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ss-space-5);
+  min-width: 0;
+}
+
+.ss-company-chart-area {
+  position: relative;
+  height: 320px;
+  width: 100%;
+}
+
+.ss-pl-banner {
+  padding: var(--ss-space-3) var(--ss-space-4);
+  border-radius: var(--ss-radius-sm);
+  border: 1px solid var(--ss-border);
+  background: var(--ss-surface-muted);
+  text-align: center;
+  margin-bottom: var(--ss-space-3);
+}
+
+.ss-pl-banner strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-position-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ss-space-2);
+  margin-bottom: var(--ss-space-3);
+}
+
+@media (max-width: 1023.98px) {
+  .ss-company-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .company-hero-card {
+    padding: var(--ss-space-4);
+  }
+
+  .company-hero-price {
+    font-size: 22px;
+  }
+
+  .ss-company-chart-area {
+    height: 240px;
+  }
+}

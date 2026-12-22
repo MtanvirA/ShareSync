@@ -1,74 +1,239 @@
 # ShareSync UI/UX Design System
 
-**Status:** Stage 1 complete — **Seashell Garnet Afternoon**
-**Design direction:** Calm, warm financial workspace with horizontal top navigation
-**Typography:** Official Google Sans variable family (self-hosted, SIL OFL 1.1)
-**Frontend:** HTML5, CSS3, Vanilla JavaScript, Bootstrap 5.3.8, and Chart.js 4.5.0
-
----
+**Status:** Stage 1 foundation implemented; Graphite & Atlantic visual direction approved for the next redesign iteration  
+**Design direction:** Quiet, technical financial workspace with strong data hierarchy  
+**Navigation:** Two-tier horizontal top navigation  
+**Typography:** Official self-hosted Google Sans (SIL OFL 1.1)  
+**Visualization direction:** Data-first, chart-form chosen by analytical question; ECharts 6.1.0 proposed as the standard visualization engine after controlled prototypes  
+**Frontend:** HTML5, CSS3, Vanilla JavaScript, Bootstrap 5.3.8, existing Chart.js during staged migration
 
 ## 1. Product Principles
-1. Financial clarity before decoration — solid colors, crisp borders, subtle short-range shadows, zero gradients or glassmorphism.
-2. Horizontal top navigation is mandatory across desktop, tablet, and mobile. Do not introduce a vertical left sidebar or off-canvas sidebar.
-3. Self-hosted official Google Sans with `font-variant-numeric: tabular-nums` for aligned financial data.
-4. Custom vector SVG sprite (`frontend/assets/icons/sharesync-icons.svg`) for navigation destinations and one shared branded SVG favicon (`frontend/favicon.svg`) across all 18 HTML pages.
-5. Zero emoji, stock photos, people photography, or generic raster illustrations.
-6. Real API data only (including `/api/notifications/summary` — no hardcoded sample notifications).
 
----
+1. Financial clarity before decoration. Data visualizations must answer a specific question, not decorate a page.
+2. Preserve horizontal navigation. Do not introduce a persistent vertical sidebar or off-canvas sidebar.
+3. Use a restrained graphite/porcelain neutral foundation with Atlantic blue as the primary brand accent.
+4. Use green and red only for financial semantics (positive and negative). Do not use them as arbitrary brand decoration.
+5. Google Sans remains the primary self-hosted typeface. Use tabular numbers for aligned financial data.
+6. No emoji, photography, stock imagery, people photography or generic raster illustrations.
+7. Use accurate, purposeful SVG icons and vector artwork only where it improves understanding.
+8. Real API and historical data only. Never invent values, price history, volume, snapshots or returns.
+9. Preserve existing authentication, authorization, API contracts, business rules and financial calculations.
+10. Avoid generic AI dashboard patterns: gradients, glowing cards, glassmorphism, gratuitous donut charts, giant KPI tiles and rainbow palettes.
 
-## 2. Official Color System — Seashell Garnet Afternoon
+## 2. Official Visual Direction — Graphite & Atlantic
 
-| Token | Light | Dark | Purpose |
-|---|---|---|---|
-| `--ss-canvas` | `#FAF9F6` | `#10191C` | Warm Canvas background |
-| `--ss-surface` | `#FFFFFF` | `#162328` | Panels, header, inputs |
-| `--ss-surface-muted` | `#F2F4F5` | `#1E2E34` | Secondary surface, search input |
-| `--ss-surface-hover` | `#EEF2F5` | `#24363D` | Row/item hover |
-| `--ss-harbor` | `#30525C` | `#30525C` | Brand Deep Harbor base |
-| `--ss-lagoon` | `#09A1A1` | `#24C4C4` | Lagoon accent (active nav in dark mode) |
-| `--ss-primary` | `#087F80` | `#0A8C8D` | Accessible Lagoon primary action & links (≥ 4.8:1 with white) |
-| `--ss-primary-hover` | `#066869` | `#0DA3A4` | Primary hover |
-| `--ss-primary-tint` | `#E6F4F4` | `#143235` | Active navigation tint |
-| `--ss-steel` | `#5484A4` | `#7AA9C8` | Steel Blue secondary accent |
-| `--ss-steel-tint` | `#EBF2F7` | `#192B36` | Steel Blue tint (buy activity) |
-| `--ss-seashell` | `#F6C992` | `#F6C992` | Seashell warm accent |
-| `--ss-coral` | `#F96E81` | `#F96E81` | Garnet Coral accent |
-| `--ss-dusty-rose` | `#D396A6` | `#D396A6` | Dusty Rose chart/secondary accent |
-| `--ss-mist` | `#ACC0D3` | `#3C5661` | Mist Blue strong border |
-| `--ss-ink` | `#1D3138` | `#EDF3F5` | Primary text (> 12:1 on light surface) |
-| `--ss-text-secondary` | `#48636D` | `#AFC2CA` | Secondary text (> 6.1:1) |
-| `--ss-text-muted` | `#5F7680` | `#8FA6B0` | Metadata & headers (≥ 4.7:1) |
-| `--ss-border` | `#DCE4EB` | `#2A3F47` | Structural borders |
-| `--ss-profit` | `#0D7A66` | `#2BC09D` | Positive financial state (paired with sign/icon) |
-| `--ss-loss` | `#A53E53` | `#F98494` | Negative financial state / Garnet accessible text |
-| `--ss-warning` | `#8C5E22` | `#F6C992` | Warning state |
+The Seashell Garnet Afternoon palette is retired as the primary interface color system. It may only remain where a specific existing asset needs a deliberate transition; do not use it for new design work.
 
-Chart palette (sector donut): `["#30525C", "#09A1A1", "#5484A4", "#F6C992", "#F96E81", "#D396A6", "#ACC0D3", "#087F80", "#A53E53"]`.
-Performance line chart uses solid strokes (`#0D7A66` / `#A53E53` light; `#2BC09D` / `#F96E81` dark) with restrained alpha fills (`0.08`/`0.10`) and zero canvas linear gradients.
+### Core palette
 
----
+| Token | Value | Role |
+|---|---|---|
+| `--ss-graphite` | `#20292D` | Main brand/text anchor |
+| `--ss-atlantic` | `#285F73` | Primary brand accent |
+| `--ss-steel` | `#7896A5` | Secondary information/data series |
+| `--ss-copper` | `#B77A53` | Restrained secondary emphasis |
+| `--ss-porcelain` | `#F4F5F3` | Main light canvas |
+| `--ss-white` | `#FFFFFF` | Surfaces |
+| `--ss-profit` | `#147A63` | Positive financial state |
+| `--ss-loss` | `#B24B50` | Negative financial state |
 
-## 3. Typography & Vector Assets
-- **Fonts (`frontend/assets/fonts/`):** `google-sans-latin-var.woff2`, `google-sans-bengali-var.woff2` (native `৳` Taka glyphs), and official SIL OFL 1.1 `OFL.txt`.
-- **Shared Favicon (`frontend/favicon.svg`):** Linked across all **18 HTML pages** (`<link rel="icon" type="image/svg+xml" href="favicon.svg" />`). Connected-data `S` motif on Deep Harbor (`#30525C`) with Seashell (`#F6C992`), Lagoon (`#09A1A1`), and Garnet Coral (`#F96E81`) accents.
-- **Navigation Sprite (`frontend/assets/icons/sharesync-icons.svg`):** 24×24 `viewBox`, consistent rounded stroke, `currentColor`, rendered via external `<svg class="ss-icon"><use href="assets/icons/sharesync-icons.svg#<id>"></use></svg>`. Slider thumb fills use `var(--ss-surface, #FFFFFF)` for dark-mode fidelity.
+### Light semantic surfaces
 
----
+| Token | Starting value |
+|---|---|
+| `--ss-canvas` | `#F4F5F3` |
+| `--ss-surface` | `#FFFFFF` |
+| `--ss-surface-muted` | `#ECEFED` |
+| `--ss-surface-hover` | `#E8ECEA` |
+| `--ss-ink` | `#20292D` |
+| `--ss-text-secondary` | `#53636A` |
+| `--ss-text-muted` | `#66777E` |
+| `--ss-border` | `#DCE2E0` |
+| `--ss-primary` | `#285F73` |
+| `--ss-primary-hover` | `#204D5D` |
+| `--ss-primary-tint` | `#E8EFF2` |
+| `--ss-profit` | `#147A63` |
+| `--ss-profit-tint` | `#E8F2EE` |
+| `--ss-loss` | `#B24B50` |
+| `--ss-loss-tint` | `#F7EBEB` |
 
-## 4. Navigation & CSS Architecture
-- **Entry point:** `frontend/css/sharesync-ui.css` importing `design-system/{tokens,typography,base,layout,navigation,components,forms,tables,charts,motion,utilities}.css`.
-- **Page styles:** `frontend/css/pages/{dashboard,auth,portfolio,transactions,watchlist,company}.css`.
-- **Stage 2 shared primitives added:** `.form-hidden`, `.close-form-button`, `.metric-list`/`.metric-row`, `.activity-list`/`.activity-item`/`.activity-icon`, `.input-with-prefix`, `.form-actions`, `.positive-value`/`.negative-value`.
-- **Legacy stylesheet:** `frontend/css/style.css` kept untouched for the 11 unmigrated pages.
-- **Two-tier horizontal header:**
-  - Row 1 (`.ss-topbar`, `64px`): ShareSync logo (`favicon.svg`), search (`#search`), theme toggle, real notifications (`#notifications`), profile menu.
-  - Row 2 (`.ss-subnav`, `48px`): `Overview`, `Portfolio`, `Transactions`, `Analytics`, `Investment Intel`, `Watchlist`, `Companies`, `Goals`, `Dividends`, `Reports`, plus `More` dropdown (`Simulator`, `Alerts`, `Learning Center`, `Activity Log`, `Settings`, role-gated `Admin Control`).
-- **Mobile:** Horizontal scroll strictly inside `.ss-subnav-scroll`; zero whole-page horizontal overflow.
+These are initial semantic tokens. Verify actual foreground/background contrast against WCAG AA before implementation is declared complete. The core brand swatches are not guaranteed to be accessible for every text pairing.
 
----
+### Dark semantic surfaces
 
-## 5. Motion & Accessibility
-- Hover/focus: `140ms`, buttons: `120ms`, dropdowns: `170ms`, modals: `190ms`, nav transitions: `160ms`, page entrance: `190ms`, chart entrance: `450ms`.
-- Respects `prefers-reduced-motion`; zero bounce or infinite animation.
-- Light theme is default for new users while preserving saved `"dark"` / `"system"` preferences.
+Starting values for browser contrast testing:
+- Canvas: `#151C1F`
+- Surface: `#1D272B`
+- Muted surface: `#263237`
+- Hover surface: `#2B3940`
+- Primary text: `#E8EEF0`
+- Secondary text: `#B7C4C9`
+- Muted text: `#91A2A9`
+- Border: `#34464D`
+- Primary accent: `#6FA5B7`
+- Profit: `#54B99A`
+- Loss: `#E17B80`
+
+Do not mechanically invert the light palette. Confirm contrast for controls, charts, focus states and small metadata.
+
+### Color usage rules
+
+- Atlantic blue is the primary accent for buttons, active navigation, links and primary chart series.
+- Graphite is the principal text and structural color.
+- Steel supports secondary series and informational context.
+- Copper is used sparingly to highlight a secondary series, reference marker or special annotation.
+- Profit/loss use semantic green/red only and are accompanied by a sign, label, or icon.
+- Neutral gray/blue tones should carry most chart scaffolding.
+- Do not assign a unique bright color to every metric or card.
+- Do not use gradients, glows, decorative fills or rainbow palettes.
+- Use color-blind-aware distinctions such as line patterns, markers, labels and direct values in addition to color.
+
+## 3. Typography
+
+### Primary typeface: Google Sans
+
+Use the official self-hosted Google Sans variable assets already present under `frontend/assets/fonts/`, preserving the SIL Open Font License 1.1 and required notices.
+
+- Do not substitute Inter, Sora, IBM Plex or Product Sans.
+- Do not introduce an external Google Fonts runtime dependency.
+- Use tabular numbers for currency, prices, quantities, percentages and dates.
+- Retain the Bengali glyph coverage needed for the Bangladeshi Taka symbol.
+- Check financial values at actual table and mobile sizes.
+
+## 4. Navigation and Shell
+
+- Preserve the two-tier horizontal top navigation established in Stage 1.
+- Do not introduce a persistent vertical left sidebar or off-canvas sidebar.
+- Utility row includes brand, global company search, notifications, theme and profile.
+- Primary route navigation remains horizontal, with lower-frequency destinations under a More menu.
+- On mobile, only the navigation strip may scroll horizontally; the document must not.
+- Maintain role-gated Admin navigation and the existing shared notification API.
+
+## 5. Iconography and Assets
+
+- Use the existing shared favicon and SVG symbol sprite.
+- No emoji or photographic imagery.
+- Use consistent outline SVG icons with a 24×24 viewBox, rounded caps/joins and consistent stroke weight.
+- Use icon + text labels for navigation and important actions.
+- Do not use decorative illustrations to fill empty dashboard space.
+- Empty states should primarily use concise copy and a useful next action. Small custom SVG vectors are optional where they add genuine comprehension.
+
+## 6. Data Visualization Philosophy
+
+A chart is selected according to the analytical question. Do not use a default line + doughnut + four KPI cards layout for every page.
+
+Each chart must:
+- Have a clear title and explainable purpose.
+- State units, currency and period where applicable.
+- Use real source data and an explicit aggregation method.
+- Include usable tooltips and accessible text/data context.
+- Be responsive and work in both themes.
+- Avoid decorative gradients, glowing strokes, excessive gridlines, 3D effects and gratuitous animation.
+- Never imply live streaming or real-time data when the underlying source is historical or periodically imported.
+- Have a proper empty/unavailable state when inputs are missing or too sparse.
+- Avoid misleading axes and hidden baselines, especially for financial comparisons.
+
+### Chart grammar
+
+| Analytical question | Preferred visualization | Data requirement / caution |
+|---|---|---|
+| How is portfolio value changing? | Minimal time-series line with optional benchmark/indexed-return comparison | Dated portfolio valuation snapshots. Do not fabricate missing observations. |
+| What holdings or sectors dominate the portfolio? | Treemap, grouped by sector when reliable sector labels exist | Market value/weight by holding. If few items or labels become unreadable, use a sorted horizontal bar chart instead. |
+| Which holdings contribute most to gain/loss? | Diverging horizontal bar chart centered at zero | Per-holding realized or unrealized contribution, with metric clearly named. |
+| How has an individual security traded? | OHLC candlestick with optional volume pane | Genuine open/high/low/close values; volume only if actually recorded. Close-only history must remain a line chart. |
+| How do holdings behave over time? | Small inline sparklines in a table | Enough dated price observations; label them as price history, not portfolio return. |
+| How did cash move through a period? | Waterfall chart | Reconciled opening cash, deposits/withdrawals, buys/sells, fees/dividends and closing cash. Do not infer cash flows from incomplete records. |
+| When were portfolio returns positive/negative? | Calendar heatmap | Reliable daily or monthly return series derived from valuation snapshots. Do not interpolate gaps as if observed. |
+| What was the depth and duration of a decline? | Underwater drawdown area/line below a zero baseline | Consistent historical portfolio value series and a documented peak-to-trough calculation. |
+| What does the return distribution look like? | Histogram, optionally box plot | Sufficient valid observations and defined frequency. Show sample count; avoid false precision. |
+| How do risk/return metrics compare? | Scatter plot or compact ranked table | Comparable periods, units and clearly defined methodology. Do not use an ornate radar chart by default. |
+
+### Portfolio dashboard recommendations
+
+Keep the dashboard selective:
+1. Portfolio value / return summary with a compact sparkline.
+2. Main performance time series with a meaningful period control and benchmark only if comparable data exists.
+3. Treemap or sorted horizontal bar for composition.
+4. Holdings table with small sparklines only for securities with sufficient history.
+5. A compact P/L contribution chart only if it adds useful insight.
+
+Do not force a waterfall, calendar heatmap, histogram and risk plot onto the main dashboard. Put those in Analytics or Reports where they answer a deliberate question.
+
+### Company Profile recommendations
+
+- Use candlesticks only when OHLC exists and has valid data quality.
+- Put volume in a separate aligned pane only if volume is available and consistently populated.
+- If only close prices are available, use a clean line chart.
+- Clearly label market-data date/time and source freshness.
+- Avoid claiming a current/live price if the source is last imported historical data.
+
+## 7. Visualization Engine Standard
+
+**Proposed standard: Apache ECharts 6.1.0**, subject to the controlled prototype acceptance gate.
+
+Official sources:
+- Release: https://github.com/apache/echarts/releases/tag/6.1.0
+- Official feature catalogue: https://echarts.apache.org/en/feature.html
+- Rendering guidance: https://echarts.apache.org/handbook/en/best-practices/canvas-vs-svg/
+- License: Apache License 2.0.
+
+ECharts supports the chart families required by this product, including candlestick, treemap, heatmap, box plot, bar, line and scatter. It supports Canvas and SVG renderers.
+
+### Adoption policy
+
+- Pin exactly `echarts@6.1.0` if approved.
+- Self-host a production bundle; no runtime CDN.
+- Preserve the Apache 2.0 license and any bundled third-party notices from the actual distribution.
+- Do not add a full frontend build pipeline solely to load the library.
+- Inspect the existing repository/package-management setup before choosing an acquisition/build path.
+- Prefer a minimal/custom bundle if practical, but do not create unnecessary build complexity.
+- Use SVG rendering for small/medium, DOM-like charts where it performs well; use Canvas for dense series/heatmaps or where browser testing shows it is more reliable.
+- Initialize charts only after their containers have real dimensions.
+- Use `ResizeObserver` or an equivalent controlled resize strategy.
+- Dispose chart instances when their owning view is removed/replaced; avoid duplicate instances.
+- Respect dark/light theme and `prefers-reduced-motion`.
+- Do not migrate every Chart.js chart at once.
+
+### Coexistence and migration
+
+- Existing Chart.js functionality must remain available during migration.
+- Build a shared ECharts wrapper/helper with standardized theme, currency/number formatters, tooltip, axis, grid and empty-state conventions.
+- Prototype at least:
+  1. A portfolio allocation treemap (with sorted bar fallback).
+  2. A company OHLC candlestick chart (only if the current API/data source supplies valid OHLC; otherwise prototype the close-price line and document the gap).
+- Compare bundle size, render time, resize behavior, interaction, accessibility and dark-theme legibility.
+- Approve ECharts for broader use only after the prototypes pass browser verification.
+- If ECharts adds unjustified complexity or fails the acceptance criteria, retain Chart.js and implement only the necessary chart types with a documented decision.
+
+## 8. Component and Motion Rules
+
+- Use neutral surfaces, restrained borders and modest shadows.
+- Compact controls: 6–8px radius.
+- Standard panels: 10–12px radius.
+- Avoid excessive nested cards.
+- Hover/focus: 120–160ms.
+- Dropdown: 150–190ms.
+- Modal: 170–220ms.
+- Chart transition: short and state-driven; disable or greatly reduce for reduced-motion preference.
+- No bounce, endless shimmer, decorative chart animation or count-up effects that imply market movement.
+
+## 9. Accessibility
+
+- WCAG AA contrast for text and controls.
+- Keyboard-accessible chart controls and navigation.
+- Visible focus states.
+- Text summaries or equivalent data tables for charts where practical.
+- Never rely on color alone.
+- Responsive tooltips and touch interactions.
+- Respect reduced motion.
+
+## 10. Implementation Guardrails
+
+- Preserve the current HTML, CSS and Vanilla JavaScript architecture.
+- Preserve API contracts, DTOs, auth, roles, financial calculations and database behavior.
+- Keep horizontal navigation.
+- Keep Google Sans.
+- No emoji, photos, gradients, glassmorphism or generic AI-style visual patterns.
+- Do not invent chart data or derive unavailable metrics.
+- Do not migrate all charts before the prototype gate is accepted.
+- Verify in the real browser at desktop, tablet and mobile viewports.

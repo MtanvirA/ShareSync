@@ -4,7 +4,7 @@ The authoritative database for this branch is **MySQL 8.x** utilizing the **Inno
 
 ---
 
-## 1. Complete Relational Table Schema (17 Tables)
+## 1. Complete Relational Table Schema (18 Principal Tables + 2 Staging Tables)
 
 | # | Table Name | Purpose | Primary Key | Key Foreign Keys |
 |---|---|---|---|---|
@@ -24,7 +24,12 @@ The authoritative database for this branch is **MySQL 8.x** utilizing the **Inno
 | 14 | `notifications` | Notification center for alerts and corporate events | `notification_id` (INT AUTO_INCREMENT) | `user_id` &rarr; `app_users` |
 | 15 | `portfolio_goals` | Financial investment targets (value, return, income)| `goal_id` (INT AUTO_INCREMENT) | `user_id`, `portfolio_id` |
 | 16 | `inflation_rates` | Annual consumer price index inflation rates (LF-28) | `rate_id` (INT AUTO_INCREMENT) | None |
-| 17 | `currency_exchange_rates` | Foreign currency exchange rate pairs (LF-29) | `rate_id` (INT AUTO_INCREMENT) | None |
+| 17 | `cpi_index_observations` | Monthly official CPI index series for inflation (LF-28) | `observation_id` (INT AUTO_INCREMENT) | None |
+| 18 | `currency_exchange_rates` | Foreign currency exchange rate pairs (LF-29) | `rate_id` (INT AUTO_INCREMENT) | None |
+
+In addition to the 18 principal tables above, `01_schema.sql` creates 2 temporary staging tables used by `ShareSync.DataImporter` for historical reconciliation:
+- `historical_price_staging` — Staging table for company OHLCV import validation.
+- `benchmark_price_staging` — Staging table for benchmark index import validation.
 
 ---
 
@@ -101,22 +106,22 @@ SELECT * FROM vw_portfolio_holdings;
 ## 5. SQL Script Kit Location
 
 All scripts reside in `database/mysql/`:
-- [`setup.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/setup.sql) — Master deployment script
-- [`01_schema.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/01_schema.sql) — Tables, constraints, indexes & holdings view
-- [`02_seed.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/02_seed.sql) — Demonstration dataset
-- [`03_queries.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/03_queries.sql) — Demonstration queries (JOINs, CTEs, window functions, transactions)
-- [`04_functions.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/04_functions.sql) — Analytical user-defined functions
-- [`05_procedures.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/05_procedures.sql) — Atomic business logic stored procedures
-- [`06_triggers.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/06_triggers.sql) — Audit logging triggers
-- [`07_tests.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/mysql/07_tests.sql) — Verification test script
+- [`setup.sql`](../database/mysql/setup.sql) — Master deployment script
+- [`01_schema.sql`](../database/mysql/01_schema.sql) — Tables, constraints, indexes & holdings view
+- [`02_seed.sql`](../database/mysql/02_seed.sql) — Demonstration dataset
+- [`03_queries.sql`](../database/mysql/03_queries.sql) — Demonstration queries (JOINs, CTEs, window functions, transactions)
+- [`04_functions.sql`](../database/mysql/04_functions.sql) — Analytical user-defined functions
+- [`05_procedures.sql`](../database/mysql/05_procedures.sql) — Atomic business logic stored procedures
+- [`06_triggers.sql`](../database/mysql/06_triggers.sql) — Audit logging triggers
+- [`07_tests.sql`](../database/mysql/07_tests.sql) — Verification test script
 
 ---
 
 ## 6. Oracle Database Parity
 
 Identical logical behavior and schema parity are maintained for Oracle 19c/21c/23c deployments under `database/oracle/`:
-- [`schema/19_benchmark_price_history.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/oracle/schema/19_benchmark_price_history.sql) — DDL for `BENCHMARK_PRICE_HISTORY`, constraints, and `IDX_BENCH_CODE_DATE`
-- [`seed/11_insert_benchmark_price_history.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/oracle/seed/11_insert_benchmark_price_history.sql) — Calibrated benchmark seeds for DSEX, DS30, and DSES/DSEG
-- [`deploy_all.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/oracle/deploy_all.sql) — Oracle deployment orchestrator
+- [`schema/19_benchmark_price_history.sql`](../database/oracle/schema/19_benchmark_price_history.sql) — DDL for `BENCHMARK_PRICE_HISTORY`, constraints, and `IDX_BENCH_CODE_DATE`
+- [`seed/11_insert_benchmark_price_history.sql`](../database/oracle/seed/11_insert_benchmark_price_history.sql) — Calibrated benchmark seeds for DSEX, DS30, and DSES/DSEG
+- [`deploy_all.sql`](../database/oracle/deploy_all.sql) — Oracle deployment orchestrator
 - [`reset/00_reset_database.sql`](file:///e:/Projects/Oracle+WebProgramming/ShareSync_MySQL/database/oracle/reset/00_reset_database.sql) — Oracle clean-slate reset script
 

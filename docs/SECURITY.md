@@ -43,3 +43,11 @@
 - **XSS Prevention:** Frontend sanitizes dynamic content via universal `escapeHtml()` utility before rendering into the DOM.
 - **Information Leakage Prevention:** Database constraint errors and connectivity issues are sanitized by `ExceptionHandlingMiddleware` and `HealthController` to prevent disclosure of connection strings, database hosts, or internal queries.
 - **CORS Policy:** Restricts allowed origins to configured hosts in production and loopback in development.
+
+---
+
+## 6. Configuration & Secrets Management
+- **Externalized Credentials:** Database connection strings (`ConnectionStrings__MySqlConnection`) and JWT signing secrets (`Jwt__Secret`, minimum 32 characters) must be supplied via environment variables or the git-ignored `src/ShareSync.Web/appsettings.Local.json`.
+- **Placeholder-Only Tracked Config:** Tracked `src/ShareSync.Web/appsettings.json` and `src/ShareSync.Web/appsettings.example.json` contain only non-sensitive placeholder values.
+- **No Hardcoded Fallbacks:** `ShareSync.DataImporter` fails fast when `ConnectionStrings__MySqlConnection` is missing or contains placeholders, and `ShareSync.Web` fails fast when `Jwt:Secret` is missing or shorter than 32 characters (and rejects placeholders in non-Development environments).
+- **Local Files Excluded:** `appsettings.Local.json`, `appsettings.Development.json`, `*.local.json`, and `Credentials.txt` are excluded via `.gitignore`.

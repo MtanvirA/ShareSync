@@ -1,7 +1,7 @@
 # Contributing
 
 For this academic project, please follow standard branch management:
-1. Branch off `main` for feature work.
+1. Branch off `mysql-version` for MySQL edition work (`main` retains the legacy Oracle edition).
 2. Prefix commits logically:
    - `feat:` New capability.
    - `fix:` Bug resolution.

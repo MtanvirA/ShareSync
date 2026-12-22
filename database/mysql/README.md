@@ -21,8 +21,8 @@ This directory provides the authoritative **MySQL 8.x** database implementation 
 database/mysql/
 ├── setup.sql              # Master automated deployment script
 ├── reset_demo_data.sql    # Clean reset script restoring demo evaluation baseline
-├── 01_schema.sql          # 14 application tables, indexes, constraints & holdings view
-├── 02_seed.sql            # Full demonstration dataset across all 14 tables
+├── 01_schema.sql          # 18 principal relational tables (+ 2 staging tables), indexes, constraints & holdings view
+├── 02_seed.sql            # Full demonstration dataset across principal tables
 ├── 03_demo_validation.sql # Demo dataset audit & referential integrity validation script
 ├── 03_queries.sql         # Interactive viva demonstration queries (JOINs, CTEs, Windows)
 ├── 04_functions.sql       # Stored functions (fn_get_weighted_avg_price, fn_calculate_unrealized_pl)
@@ -68,18 +68,12 @@ To audit and validate demo data integrity at any time:
 Get-Content database\mysql\03_demo_validation.sql -Raw | mysql -u root -p sharesync
 ```
 
-### 3. Configure Connection String
+### 3. Configure Connection String & JWT Secret
 
-In `src/ShareSync.Web/appsettings.json` (or via environment variable):
-```json
-"ConnectionStrings": {
-  "MySqlConnection": "Server=localhost;Port=3306;Database=sharesync;User=root;Password=YOUR_PASSWORD;CharSet=utf8mb4;"
-}
-```
-
-Or set in PowerShell:
+Copy `src/ShareSync.Web/appsettings.example.json` to git-ignored `src/ShareSync.Web/appsettings.Local.json` or set environment variables (do **not** commit credentials in tracked `appsettings.json`):
 ```powershell
-$env:ConnectionStrings__MySqlConnection = "Server=localhost;Port=3306;Database=sharesync;User=root;Password=YOUR_PASSWORD;CharSet=utf8mb4;"
+$env:ConnectionStrings__MySqlConnection = "Server=localhost;Port=3306;Database=sharesync;User=YOUR_USER;Password=YOUR_PASSWORD;CharSet=utf8mb4;"
+$env:Jwt__Secret = "YOUR_STRONG_SECRET_KEY_MINIMUM_32_CHARACTERS_LONG"
 ```
 
 ### 4. Run the Application

@@ -1,6 +1,6 @@
 # ShareSync — Share Market Portfolio Tracker (MySQL Version)
 
-ShareSync is a full-featured, academic web-based portfolio tracking and financial analysis platform built using **ASP.NET Core (C#)**, **MySQL 8.x**, **Entity Framework Core**, and a vanilla **HTML5 / CSS3 / Bootstrap 5 / JavaScript / Chart.js** frontend.
+ShareSync is a full-featured, academic web-based portfolio tracking and financial analysis platform built using **ASP.NET Core (C#)**, **MySQL 8.x**, **Entity Framework Core**, and a vanilla **HTML5 / CSS3 / Bootstrap 5 / JavaScript / Chart.js** frontend. It is strictly a portfolio tracking and analytical tool — **not** a brokerage platform executing real stock exchange orders.
 
 ---
 
@@ -126,7 +126,7 @@ sharesync
 
 ### 1. Prerequisites
 - **MySQL Server 8.0+** running locally on port `3306`
-- **.NET 8.0 SDK** (or .NET 10 SDK with `DOTNET_ROLL_FORWARD=Major`)
+- **.NET 10.0 SDK** (required to build the full solution including `ShareSync.DataImporter`; the main Web API and tests target `.NET 8.0` and also run with `DOTNET_ROLL_FORWARD=Major`)
 
 ### 2. Deploy MySQL Database
 From the project root:
@@ -135,11 +135,13 @@ From the project root:
 Get-Content database\mysql\setup.sql -Raw | mysql -u root -p
 ```
 
-### 3. Configure Connection String
-Set your password in `src/ShareSync.Web/appsettings.json` or export via environment variable:
+### 3. Configure Connection String & JWT Secret
+Do **not** commit real credentials into tracked `src/ShareSync.Web/appsettings.json`. Instead, either copy `src/ShareSync.Web/appsettings.example.json` to git-ignored `src/ShareSync.Web/appsettings.Local.json` or export environment variables:
 ```powershell
-$env:ConnectionStrings__MySqlConnection = "Server=localhost;Port=3306;Database=sharesync;User=root;Password=YOUR_PASSWORD;CharSet=utf8mb4;"
+$env:ConnectionStrings__MySqlConnection = "Server=localhost;Port=3306;Database=sharesync;User=YOUR_USER;Password=YOUR_PASSWORD;CharSet=utf8mb4;"
+$env:Jwt__Secret = "YOUR_STRONG_SECRET_KEY_MINIMUM_32_CHARACTERS_LONG"
 ```
+`ShareSync.DataImporter` also requires `ConnectionStrings__MySqlConnection` to be set and exits with an error if it is missing or contains placeholders.
 
 ### 4. Run the Application
 ```powershell
@@ -150,6 +152,8 @@ dotnet run --project src/ShareSync.Web
 Open your browser to: **`http://localhost:5000`**
 
 ### Demo Login Accounts
+> **Note:** These are sample academic demonstration accounts seeded by `02_seed.sql`, not production credentials.
+
 | Role | Email | Password |
 |---|---|---|
 | **Investor** | `investor@sharesync.com` | `Password123#` |
@@ -160,7 +164,7 @@ Open your browser to: **`http://localhost:5000`**
 
 ## Automated Testing
 
-Run the full automated test suite containing **493 tests**:
+Run the full automated test suite containing **526 tests**:
 ```powershell
 dotnet test
 ```
@@ -177,7 +181,8 @@ Get-Content database\mysql\07_tests.sql -Raw | mysql -u root -p sharesync
 ```
 ShareSync/
 ├── database/
-│   └── mysql/                  # Complete MySQL SQL scripts (01 to 07, setup.sql, README)
+│   ├── mysql/                  # Complete MySQL SQL scripts (01 to 07, setup.sql, README)
+│   └── oracle/                 # Legacy Oracle SQL implementation (reference only)
 ├── docs/                       # Project documentation, guides, viva cheat sheet
 ├── frontend/                   # HTML5, Bootstrap 5, CSS, and JavaScript single-page views
 ├── src/
@@ -186,8 +191,11 @@ ShareSync/
 │   ├── ShareSync.Infrastructure/# Pomelo MySQL EF Core provider, DbContext, auth
 │   ├── ShareSync.Web/          # ASP.NET Core Web API controllers & static host
 │   └── ShareSync.DataImporter/ # Console utility for historical dataset ingestion
-└── tests/
-    └── ShareSync.Tests/        # 493 unit and integration tests
+├── tests/
+│   └── ShareSync.Tests/        # 526 unit and integration tests
+├── Directory.Build.props       # MSBuild configuration (major version roll-forward)
+├── ShareSync.bat               # One-click Windows launcher script
+└── ShareSync.sln               # .NET solution file
 ```
 
 ---

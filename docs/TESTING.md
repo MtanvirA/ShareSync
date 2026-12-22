@@ -1,6 +1,6 @@
 # Testing — MySQL Version
 
-ShareSync incorporates an automated test suite of **493 automated tests**.
+ShareSync incorporates an automated test suite of **526 automated tests**.
 
 ---
 
@@ -18,6 +18,8 @@ From the solution root:
 ```powershell
 dotnet test
 ```
+
+> **Database-dependent tests note:** Four tests in `tests/ShareSync.Tests/DataImporterTests.cs` require `ConnectionStrings__MySqlConnection` to be configured. When the variable is absent or contains placeholders, those 4 tests return early and appear as passed in the aggregate xUnit count without executing live MySQL assertions. To run them against a local MySQL database, export `ConnectionStrings__MySqlConnection` first.
 
 ### Running MySQL Verification Script
 To test database programmability (functions, procedures, triggers, views) directly against MySQL:

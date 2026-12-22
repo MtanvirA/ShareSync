@@ -63,3 +63,11 @@ The batch data import engine (`ShareSync.DataImporter`) strictly applies determi
 ## 5. Limitations & Academic Notice
 - **Not Real-Time:** The dataset represents historical end-of-day observations. It must not be presented or characterized as a real-time live market feed.
 - **Price Return vs Total Return:** Historical series do not account for corporate-action adjustments (cash dividends, stock splits, bonus shares, or rights offerings). Comparisons reflect price return, not total shareholder return.
+
+---
+
+## 6. Market Data & Reference Links
+- **Dhaka Stock Exchange:** https://www.dse.com.bd/
+- **StockChartBD:** https://stockchartbd.com/
+- **AmarStock:** https://www.amarstock.com/
+- **LankaBangla Financial Portal:** https://www.lankabd.com/

@@ -35,7 +35,7 @@ ShareSync/
 │   └── ...                            # SQA, security, data accuracy, and formula audits
 │
 ├── tests/                             # Automated test suite
-│   └── ShareSync.Tests/               # 490 unit, integration, and mathematical accuracy tests
+│   └── ShareSync.Tests/               # 526 unit, integration, and mathematical accuracy tests
 │
 ├── .github/workflows/                 # Continuous Integration workflows (GitHub Actions)
 ├── ShareSync.bat                      # One-click Windows launcher (preflight checks & health probe)
@@ -133,7 +133,7 @@ ShareSync/
 
 ## Automated Test Suite (`tests/ShareSync.Tests/`)
 
-The test suite contains **490 automated tests** covering:
+The test suite contains **526 automated tests** covering:
 - **Unit & Domain Tests**: Validation, entity constraints, password hashing, JWT generation
 - **Application & Service Tests**: CRUD operations, portfolio management, watchlist handling, alerts
 - **Mathematical & Financial Accuracy**: Volume-weighted average price, realized P/L, broker fee deduction, net cash flow

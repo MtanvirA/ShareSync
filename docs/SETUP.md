@@ -7,7 +7,7 @@ This document provides a single, reproducible setup path for running the **Share
 ## 1. Prerequisites
 
 Before starting, ensure the following software is installed:
-1. **.NET 8.0 SDK** (or .NET 10 SDK with `DOTNET_ROLL_FORWARD=Major`):
+1. **.NET 10.0 SDK** (required to build the full solution including `ShareSync.DataImporter`; main Web API and tests target `.NET 8.0` and run with `DOTNET_ROLL_FORWARD=Major`):
    ```powershell
    dotnet --version
    ```
@@ -41,20 +41,14 @@ Get-Content database\mysql\02_seed.sql -Raw | mysql -u root -p sharesync
 Get-Content database\mysql\07_tests.sql -Raw | mysql -u root -p sharesync
 ```
 
-### Step 2: Configure MySQL Connection String
-You can set the connection string using a PowerShell environment variable (recommended to avoid committing passwords to version control):
+### Step 2: Configure MySQL Connection String & JWT Secret
+Configure secrets externally via environment variables (recommended) or by copying `src/ShareSync.Web/appsettings.example.json` to git-ignored `src/ShareSync.Web/appsettings.Local.json`. Do **not** place real passwords or JWT secrets in tracked `src/ShareSync.Web/appsettings.json`.
 ```powershell
 # Set in current PowerShell session:
-$env:ConnectionStrings__MySqlConnection = "Server=localhost;Port=3306;Database=sharesync;User=root;Password=YOUR_LOCAL_PASSWORD;CharSet=utf8mb4;"
+$env:ConnectionStrings__MySqlConnection = "Server=localhost;Port=3306;Database=sharesync;User=YOUR_USER;Password=YOUR_LOCAL_PASSWORD;CharSet=utf8mb4;"
+$env:Jwt__Secret = "YOUR_STRONG_SECRET_KEY_MINIMUM_32_CHARACTERS_LONG"
 ```
-Or edit `src/ShareSync.Web/appsettings.json`:
-```json
-{
-  "ConnectionStrings": {
-    "MySqlConnection": "Server=localhost;Port=3306;Database=sharesync;User=root;Password=YOUR_LOCAL_PASSWORD;CharSet=utf8mb4;"
-  }
-}
-```
+*Note: `ShareSync.DataImporter` strictly requires `ConnectionStrings__MySqlConnection` to be set and exits safely with an error code if absent or left at placeholder values.*
 
 ### Step 3: Build the Solution
 Verify clean compilation across all projects:
@@ -68,7 +62,7 @@ Execute the unit and integration test suite:
 ```powershell
 dotnet test
 ```
-*Expected Result:* `Passed! - Failed: 0, Passed: 493, Skipped: 0, Total: 493`.
+*Expected Result:* `Passed! - Failed: 0, Passed: 526, Skipped: 0, Total: 526` (4 tests in `DataImporterTests` require `ConnectionStrings__MySqlConnection` to execute live MySQL assertions).
 
 ### Step 5: Start the Web Application
 ```powershell
@@ -95,6 +89,8 @@ Invoke-RestMethod -Uri "http://localhost:5000/api/health" -Method Get
 ---
 
 ## 3. Demo Login Credentials
+
+> **Notice:** These are sample academic demonstration accounts seeded for local evaluation only — never use them in production environments.
 
 | Role | Email | Password |
 |---|---|---|

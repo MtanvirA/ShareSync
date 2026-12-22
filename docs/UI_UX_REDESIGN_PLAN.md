@@ -1,283 +1,205 @@
 # ShareSync UI/UX Redesign Plan
 
-**Branch:** `feature/sharesync-saas-ui`
-**Baseline:** `bc37518a9dcbc5fb7261d0af04f668eedb72be8c`
-**Stage 1 status:** Complete for `index.html`, `login.html`, `register.html` (**Seashell Garnet Afternoon** palette, two-tier horizontal top navigation, self-hosted Google Sans variable font + `OFL.txt`, shared `favicon.svg` linked across all 18 HTML pages, `sharesync-icons.svg` navigation sprite, real Notifications API integration, light-first default, zero decorative gradients)
-**Frontend delivery model:** ASP.NET Core serves the `frontend/` directory as static files via `UseStaticFiles`.
+**Branch:** `feature/sharesync-saas-ui`  
+**Base application branch:** `mysql-version`  
+**Frontend delivery:** ASP.NET Core serves static HTML from `frontend/` using `UseStaticFiles`.
 
-## 1. Confirmed product-owner decisions
+## 1. Confirmed Product Direction
 
-These decisions supersede all earlier conflicting design suggestions:
+The product owner approved the following design direction after reviewing the first palette and dashboard approach:
 
-- Use Google Sans as the primary self-hosted typeface, sourced from the official Google Sans project and bundled with its OFL 1.1 license.
-- Preserve the horizontal top navigation. Do not add a persistent vertical sidebar, collapsed icon rail or off-canvas sidebar.
-- Adopt the supplied **Seashell Garnet Afternoon** palette.
-- No emoji anywhere in the application interface or visual assets.
-- No photographs, stock photography, people photography or photorealistic illustrations.
-- Use a coherent custom SVG favicon and meaningful, consistent SVG icons for every navigation destination.
-- Vector illustrations are optional and only appropriate when they improve comprehension. Do not add decorative illustrations to data-dense screens.
-- Avoid gradients and generic AI-generated SaaS styling.
+- **Visual identity:** Graphite & Atlantic.
+- **Typography:** Official self-hosted Google Sans, SIL OFL 1.1.
+- **Navigation:** Two-tier horizontal top navigation. No persistent vertical sidebar.
+- **Imagery:** No emoji, photography, stock images, people photography or generic raster illustration.
+- **Visual assets:** Purposeful custom SVG favicon and consistent semantic SVG icons.
+- **Data visualization:** Analytical chart types selected by the question and available data. Apache ECharts 6.1.0 is proposed as the standard engine after a controlled prototype gate.
+- **Style restrictions:** No decorative gradients, glassmorphism, glowing cards, gratuitous chart fills, rainbow palettes or generic AI dashboard patterns.
 
-## 2. Palette interpretation
+The previously proposed Seashell Garnet Afternoon palette is retired as the primary design system.
 
-The supplied palette image displays six swatches. The upper-middle coral/pink swatch is visually approximately `#F96E81`, but its printed label says `#30525C`. The label does not match the swatch. Treat the visible coral as the accent and retain `#30525C` as the Deep Harbor structural/text color.
+Read `docs/UI_UX_DESIGN_SYSTEM.md` for semantic tokens, chart grammar, rendering policy and implementation guardrails.
 
-Primary palette:
-- Deep Harbor: `#30525C`
-- Lagoon: `#09A1A1`
-- Seashell: `#F6C992`
-- Garnet Coral: `#F96E81` (visual sample from the swatch)
-- Mist Blue: `#ACC0D3`
-- Dusty Rose: `#D396A6`
-- Steel Blue: `#5484A4`
+## 2. Graphite & Atlantic Palette
 
-Use Lagoon as the primary accent and a darker accessible derivative such as `#087F80` for small-text/button contexts. Deep Harbor carries the main text hierarchy. Use the lighter colors mostly for surfaces and supporting data categories, not low-contrast text on white. See `docs/UI_UX_DESIGN_SYSTEM.md` for the detailed role map, dark theme and contrast rules.
+| Color | HEX | Role |
+|---|---|---|
+| Graphite | `#20292D` | Main text/brand anchor |
+| Atlantic | `#285F73` | Primary brand accent |
+| Steel | `#7896A5` | Secondary accent/data series |
+| Copper | `#B77A53` | Restrained highlight |
+| Porcelain | `#F4F5F3` | Main light canvas |
+| White | `#FFFFFF` | Surface |
+| Profit | `#147A63` | Positive financial state |
+| Loss | `#B24B50` | Negative financial state |
 
-## 3. Product direction
+Use neutral surfaces for most of the UI. Green and red are reserved for financial semantics. Verify contrast and create a complementary dark theme.
 
-ShareSync is a DSE-focused portfolio tracking and analysis workspace. Emphasize trust, clarity, useful information density, and coherent workflows. It must not look like a generic admin template or AI-generated dashboard.
+## 3. Existing Frontend Inventory
 
-Core principles:
-- Financial clarity beats decoration.
-- Warm neutral surfaces with the Seashell Garnet Afternoon brand colors.
-- Brand colors and financial semantic colors are distinct.
-- No gradients, glassmorphism, excessive blur, glowing borders, emoji, photo imagery, or colored left-edge accent bars.
-- Google Sans is the primary self-hosted typeface.
-- Motion is short, purposeful, accessible and respects reduced-motion preferences.
-- Real backend data only. No fabricated transactions, market states, alerts or notifications.
-- Existing APIs, authentication, roles, calculations and database behavior must remain intact.
+18 HTML pages:
+- Overview: `index.html`
+- Portfolio: `portfolio.html`
+- Transactions: `transactions.html`
+- Analytics: `analytics.html`
+- Watchlist: `watchlist.html`
+- Company Profile: `company.html`
+- Dividends: `dividends.html`
+- Goals: `goals.html`
+- Reports: `reports.html`
+- Investment Intelligence: `investment-intelligence.html`
+- Simulator: `simulator.html`
+- Learning Center: `learning-center.html`
+- Activity: `activity.html`
+- Alerts: `alerts.html`
+- Settings: `settings.html`
+- Admin: `admin.html`
+- Login: `login.html`
+- Registration: `register.html`
 
-## 4. Existing frontend inventory
+Current frontend uses HTML, CSS, Vanilla JavaScript, Bootstrap 5 and Chart.js. The static hosting model does not have server-side Razor layout inheritance.
 
-The current frontend has 18 HTML pages. Authenticated pages share a repeated topbar/horizontal navigation structure and load `js/app.js`; login and registration use the same global stylesheet but contain inline authentication styles.
+## 4. Completed Stage 1 Foundation
 
-| Page | File | Primary workflow | Redesign group |
-|---|---|---|---|
-| Overview | `index.html` | Portfolio snapshot, performance, allocation, holdings, recent activity | Reference |
-| Portfolio | `portfolio.html` | Portfolio positions and valuation | Core investing |
-| Transactions | `transactions.html` | Buy/sell ledger and transaction entry | Core investing |
-| Analytics | `analytics.html` | Portfolio and market analysis | Analytics |
-| Watchlist | `watchlist.html` | Security tracking and price targets | Market research |
-| Company Profile | `company.html` | Security profile and price history | Market research |
-| Dividends | `dividends.html` | Dividend income and history | Core investing |
-| Goals | `goals.html` | Portfolio goals and progress | Analytics |
-| Reports | `reports.html` | Portfolio reporting and exports | Analytics |
-| Investment Intelligence | `investment-intelligence.html` | Investment insights and scoring | Analytics |
-| Simulator | `simulator.html` | Scenario / investment simulation | Analytics |
-| Learning Center | `learning-center.html` | Learning material and formulas | Supporting |
-| Activity | `activity.html` | Account activity history | Supporting |
-| Alerts | `alerts.html` | Price / portfolio alerts | Supporting |
-| Settings | `settings.html` | Profile and account preferences | Account |
-| Admin | `admin.html` | Administrative controls | Admin |
-| Login | `login.html` | Authentication | Reference |
-| Registration | `register.html` | Account creation | Reference |
+Stage 1 was reported by Antigravity as implemented and browser-verified:
+- Dashboard reference page redesigned.
+- Login and Registration redesigned.
+- Google Sans self-hosted.
+- Horizontal top navigation.
+- SVG favicon linked across 18 pages.
+- SVG navigation sprite.
+- Light/dark theme.
+- New design-system CSS modules.
+- Real notification API integration.
+- Browser checks at 1440×900, 1366×768, 1024×768, 768×1024 and 390×844.
 
-Shared assets currently include:
-- `css/style.css` (approximately 6,100 lines, multiple styling generations)
-- `css/learning-center.css`
-- `js/app.js` (shared client orchestration, API access, theme behavior, charts and page-specific handlers)
-- `js/learning-center.js`
-- `js/investment-intelligence.js`
+The current branch must be rechecked before any further work. Do not assume a commit or push succeeded until the remote branch is inspected.
 
-## 5. Existing technical constraints
+## 5. New Visualization System Workstream
 
-The ASP.NET Core app resolves `frontend/` as a physical file provider and serves it through `UseDefaultFiles` and `UseStaticFiles`. These are static HTML documents rather than Razor views with server-side layout inheritance.
+Before continuing broad page migration, conduct a focused visualization-system prototype.
 
-Therefore:
-- Do not assume Razor partials or MVC layout inheritance are available.
-- Preserve relative asset URLs and the existing static-file serving model.
-- Shared shell strategy must be validated against script initialization order, existing DOM IDs, page-specific handlers, role filtering, Bootstrap dropdowns and navigation behavior.
-- Avoid asynchronous shell injection races with `app.js`.
-- If shared shell injection introduces fragility, retain semantic shell markup per page while using shared styling and a tested shared navigation behavior.
-- Do not force abstraction at the cost of reliability.
+### Proposed engine
 
-## 6. Navigation and shell
+Apache ECharts 6.1.0, Apache License 2.0:
+- https://github.com/apache/echarts/releases/tag/6.1.0
+- https://echarts.apache.org/en/feature.html
+- https://echarts.apache.org/handbook/en/best-practices/canvas-vs-svg/
 
-Horizontal navigation is a confirmed requirement. No persistent vertical sidebar.
+ECharts is not yet an unconditional mandate. Approve it only if the prototype demonstrates a clear advantage over the current Chart.js implementation and can be self-hosted without an unnecessary build-system expansion.
 
-Preferred desktop structure:
-1. Compact utility/header row with ShareSync brand, global company search, notifications, theme control and account menu.
-2. Horizontal primary navigation directly beneath or integrated with the utility row.
-3. Page content below.
+### Prototype charts
 
-Navigation groups:
-- Workspace: Overview, Portfolios, Transactions, Watchlist, Companies.
-- Analysis: Analytics, Investment Intelligence, Goals, Simulator, Reports.
-- Insights: Dividends, Alerts, Learning Center.
-- Account: Activity, Settings.
-- Administration: Admin routes, displayed only according to existing role rules.
+1. **Portfolio allocation treemap:** Size by market value. Group by sector only when sector data is reliable. Provide sorted bar fallback for few items or poor readability.
+2. **Company OHLC candlestick:** Use true OHLC data only. Add volume only if volume data exists. If the current endpoint provides close-only history, prototype a clean close-price line and report the missing OHLC capability. Do not manufacture open/high/low values.
+3. Optional small holdings sparkline: use only if each security has enough dated observations.
 
-Use a More menu for lower-frequency destinations. At tablet/mobile widths, preserve the horizontal pattern using deliberate horizontal scrolling, compact labels and/or More overflow. Do not convert to a vertical off-canvas sidebar.
+### Shared chart design
 
-## 7. Favicon and vector icon inventory
+- Neutral chart canvas.
+- Graphite/Atlantic base.
+- Steel secondary series.
+- Copper sparingly for reference/annotation.
+- Profit/loss semantic colors only when the series represents actual positive/negative financial outcomes.
+- Thin strokes and restrained axes.
+- Direct labels where they improve scanning.
+- No gradients, glow, 3D effects, rainbow palettes or excessive gridlines.
+- Tooltips show correct currency, units, period and data freshness.
+- Accessibility text/table alternative.
+- Reduced-motion support.
+- Correct dark and light themes.
 
-Starter assets have been created on the feature branch:
-- `frontend/favicon.svg` — one branded SVG favicon.
-- `frontend/assets/icons/sharesync-icons.svg` — a reusable semantic SVG symbol sprite for navigation and shared controls.
+### Data integrity rules
 
-Stage 1 must wire the favicon into all 18 page heads and use the SVG symbols in the redesigned horizontal navigation. Verify the sprite's external `<use>` behavior in supported browsers.
+Never use a visualization unless its inputs exist and its calculation is documented.
 
-A single branded `frontend/favicon.svg` should be referenced consistently by all 18 pages. Do not generate a different browser favicon for every page; the favicon identifies the ShareSync product.
+Specific requirements:
+- Treemap: use real holding market value/portfolio weight.
+- Candlestick: require genuine OHLC observations.
+- Volume: require genuine volume series.
+- Cash-flow waterfall: require reconciled cash-flow categories.
+- Calendar heatmap: require actual daily/monthly portfolio return observations; do not interpolate missing history as observed.
+- Drawdown chart: require reliable time-series portfolio valuations and a documented peak-to-trough calculation.
+- Return distribution: require a sufficient sample and visible observation count.
+- P/L contribution: use actual per-holding contributions and label realized/unrealized scope correctly.
 
-Every navigation destination should have its own semantically accurate SVG glyph within one consistent icon system:
-- Overview: grid / dashboard.
-- Portfolio: briefcase / organized holdings.
-- Transactions: opposing arrows / ledger movement.
-- Analytics: line chart.
-- Watchlist: bookmark.
-- Companies: building.
-- Investment Intelligence: compass / analytical target.
-- Goals: target.
-- Simulator: sliders / calculator.
-- Reports: document-chart.
-- Dividends: coin/receipt.
-- Alerts: bell.
-- Learning Center: open book.
-- Activity: clock/history.
-- Settings: sliders/cog.
-- Admin: shield/check.
-- Login: sign-in arrow.
-- Registration: user-plus.
+## 6. Page Migration Stages
 
-Icons should share a 24×24 viewBox, consistent 1.75–1.9 stroke, rounded caps/joins and a restrained outline style. Prefer an SVG sprite or inline SVG and verify same-origin rendering in supported browsers. Use labels with icons; decorative icons should be hidden from assistive technology. No emoji or photos.
-
-## 8. Component inventory
-
-Establish and reuse:
-- Brand/header and horizontal navigation.
-- Global company search and results.
-- Notification and profile dropdowns.
-- Theme control.
-- Page headers and action groups.
-- KPI / metric presentation.
-- Panels and section headers.
-- Financial data tables.
-- Searchable and filterable table toolbars.
-- Chart containers, timeframe controls, legends and tooltips.
-- Forms, validation and helper text.
-- Tabs and segmented controls.
-- Status badges and semantic alerts.
-- Modals, contextual drawers and toast notifications.
-- Loading, empty and error states.
-- SVG favicon and navigation icon system.
-
-Avoid card-overload. Not every module needs a border or separate surface.
-
-## 9. Migration plan
-
-### Stage 1: Foundation and three reference pages
-- Complete audit of all 18 pages and shared behavior.
-- Integrate and verify the existing favicon and SVG sprite assets.
-- Implement palette tokens, official Google Sans assets, typography, component styles, motion and SVG icon conventions.
-- Create the ShareSync favicon and page/navigation SVG icon set.
-- Preserve and redesign horizontal top navigation.
-- Redesign Dashboard, Login and Registration.
-- Verify existing data bindings and form/authentication behavior.
-- Capture desktop, tablet and mobile screenshots.
-- Review and approve before expanding.
-
-### Stage 2: Shared horizontal shell rollout
-- Migrate remaining authenticated pages to the approved horizontal topbar/navigation.
-- Maintain current routes and page-specific menu/role behavior.
-- Verify all navigation destinations.
-- Confirm Bootstrap dropdowns, notifications, profile, search, theme and responsive nav.
-
-### Stage 3: Core investing workflows
+### Stage 2: Core investing and market research
 - Portfolio
 - Transactions
-- Dividends
-
-Prioritize accuracy, numeric alignment, transaction entry usability, filters, validation and empty states.
-
-### Stage 4: Market research workflows
 - Watchlist
 - Company Profile
 
-Prioritize search, security identification, price history, timestamps, target prices, market-data freshness and clear unavailable states.
+Before completing this stage, align its graph and chart language with the approved Graphite & Atlantic visual system and the chart prototype decision.
 
-### Stage 5: Analytics workspace
+Preserve all existing forms, filters, sorting, pagination, CSV import, price history, transaction behavior, and API contracts.
+
+### Stage 3: Analytics workspace
 - Analytics
 - Investment Intelligence
 - Goals
 - Simulator
 - Reports
 
-Preserve all formulas, calculations, Chart.js data series, timeframes and exports. Redesign data hierarchies and chart controls without fabricating insights.
+Use the appropriate analytical chart forms from the visualization system. Do not add every chart type simply because the library supports it.
 
-### Stage 6: Supporting and account workflows
+### Stage 4: Supporting/account workflows
+- Dividends
 - Learning Center
 - Activity
 - Alerts
 - Settings
 - Admin
 
-Preserve role gating and admin-only visibility.
+### Stage 5: Global QA
+- All 18 routes.
+- Light/dark theme.
+- Responsive behavior.
+- Navigation.
+- Accessibility.
+- Financial formatting.
+- Chart correctness.
+- Console/network issues.
+- Performance.
+- Real API data.
 
-### Stage 7: Final visual and interaction QA
-- Cross-page consistency
-- Desktop/tablet/mobile
-- Dark and light theme
-- Horizontal navigation behavior
-- Favicon and SVG rendering
-- Keyboard and focus navigation
-- Reduced motion
-- WCAG contrast
-- Chart and table overflow
-- Loading / empty / error states
-- Console and network errors
-- Authenticated and signed-out routes
-- Browser screenshots and regression checks
+## 7. Shared Shell and Technical Constraints
 
-## 10. Acceptance viewports
+- Keep the horizontal top navigation.
+- No vertical sidebar.
+- Preserve the static-file serving model.
+- Preserve Google Sans and license.
+- Reuse shared favicon/SVG sprite.
+- Shared shell changes must not introduce script initialization races.
+- Preserve page-specific DOM IDs, auth, roles and navigation behavior.
+- Keep existing Chart.js until a particular chart has been migrated and verified.
+- Do not duplicate chart instances or event listeners.
+- Dispose chart instances when replaced.
+- Reflow charts when their container dimensions change.
 
-Test at minimum:
-- 1440 × 900
-- 1366 × 768
-- 1024 × 768
-- 768 × 1024
-- 390 × 844
+## 8. Acceptance Viewports
 
-The mobile experience must be intentionally composed, not a compressed desktop layout. Only the nav strip may horizontally scroll; the entire page must not overflow.
+- 1440×900
+- 1366×768
+- 1024×768
+- 768×1024
+- 390×844
 
-## 11. Functional preservation checklist
+The document must not overflow horizontally. The horizontal nav strip may scroll internally on narrow viewports.
 
-For every migrated page:
-- Preserve API URLs, verbs, DTO shapes and authentication header handling.
-- Preserve existing DOM IDs when JavaScript depends on them, or update selectors and test them.
-- Preserve user role checks and admin visibility.
-- Preserve chart data, financial formulas, formatting and time range behavior.
-- Preserve filters, tabs, sorting, exports, dialogs and form validation.
-- Preserve loading, no-data, API failure and session-expired paths.
-- Never present placeholder/demo market information as real live data.
-- Do not change backend, database or financial logic during a visual-only task.
+## 9. Git Workflow
 
-## 12. Delivery and Git workflow
+- Work on `feature/sharesync-saas-ui`.
+- Verify latest remote HEAD before editing.
+- Preserve uncommitted work.
+- Keep `mysql-version` and `main` untouched.
+- Use focused commits.
+- Do not stage secrets, local config, historical DSE data, academic proposal or private screenshots.
+- Verify actual remote state and CI before claiming completion.
 
-- Keep this work on `feature/sharesync-saas-ui`.
-- Base it on the latest verified `mysql-version` commit.
-- Keep `mysql-version` and `main` untouched during implementation.
-- Make focused commits by milestone.
-- Do not stage datasets, local configuration, secrets or private academic documents.
-- Run targeted frontend and backend verification after each meaningful milestone.
-- Do not merge until the visual review and regression checklist are complete.
+## 10. Release-Quality Principle
 
-## 13. Stage 1 completion criteria
+The aim is a serious financial research and portfolio workspace, not a dashboard assembled from generic UI cards.
 
-Stage 1 is complete only when:
-- The design system is accurate and implemented.
-- Dashboard, Login and Registration share one coherent identity.
-- Horizontal top navigation is retained; no vertical sidebar is introduced.
-- Google Sans is self-hosted from an official source with its OFL.
-- The single ShareSync favicon is accurate, legible and used on all pages.
-- Navigation destinations each have a consistent semantic SVG icon.
-- No emoji or photographic imagery is used.
-- Desktop and mobile browser screenshots are reviewed.
-- Dashboard API data and charts still render correctly.
-- Login/registration validation and authentication behavior still work.
-- Theme behavior remains correct.
-- No console errors or broken asset paths are introduced.
-- Reduced-motion and keyboard/focus behavior are verified.
-- Documentation accurately reflects the result.
-- Work is committed to the feature branch.
-
-No other page-family migration should begin before Stage 1 review is accepted.
+Use the right representation for the financial question, keep the interface quiet, and let the data carry the visual weight.

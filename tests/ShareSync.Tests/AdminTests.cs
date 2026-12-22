@@ -40,7 +40,7 @@ public class AdminTests
     {
         var inMemorySettings = new Dictionary<string, string?>
         {
-            {"Jwt:Secret", "ShareSyncSuperSecretKeyForAcademicProjectSecurity2026#LongEnoughKey"},
+            {"Jwt:Secret", "TestOnly_JwtSigningKey_NotForProduction_Minimum32Chars!"},
             {"Jwt:Issuer", "ShareSyncServer"},
             {"Jwt:Audience", "ShareSyncClient"},
             {"Jwt:ExpiryDays", "7"}

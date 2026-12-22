@@ -72,12 +72,13 @@ public class StockChartBdClientAndRateLimiterTests
             Assert.Contains("endpoint=quote", req.RequestUri!.Query);
             Assert.Contains("symbol=GP", req.RequestUri.Query);
 
-            var json = """
+            var todayStr = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            var json = $$"""
             {
                 "ok": true,
                 "symbol": "GP",
                 "quote": {
-                    "date": "2026-10-11",
+                    "date": "{{todayStr}}",
                     "close": 240.80,
                     "open": 239.50,
                     "high": 242.00,
@@ -90,7 +91,7 @@ public class StockChartBdClientAndRateLimiterTests
                     "value_mn": 300.5
                 },
                 "meta": {
-                    "as_of": "2026-10-11 14:30:00"
+                    "as_of": "{{todayStr}} 14:30:00"
                 }
             }
             """;

@@ -31,8 +31,17 @@ namespace ShareSync.DataImporter
 
             Console.WriteLine($"Canonical Dataset Path: {datasetDir}");
 
-            string connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MySqlConnection")
-                ?? "Server=localhost;Port=3306;Database=sharesync;User=root;Password=11846;CharSet=utf8mb4;";
+            string? connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MySqlConnection");
+            if (string.IsNullOrWhiteSpace(connectionString)
+                || connectionString.Contains("YOUR_PASSWORD", StringComparison.OrdinalIgnoreCase)
+                || connectionString.Contains("YOUR_USER", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.Error.WriteLine("ERROR: Required environment variable 'ConnectionStrings__MySqlConnection' is missing or contains placeholder values.");
+                Console.Error.WriteLine("Set it before running DataImporter, e.g. in PowerShell:");
+                Console.Error.WriteLine("  $env:ConnectionStrings__MySqlConnection = \"Server=localhost;Port=3306;Database=sharesync;User=<USER>;Password=<PASSWORD>;CharSet=utf8mb4;\"");
+                Environment.ExitCode = 1;
+                return;
+            }
 
             var optionsBuilder = new DbContextOptionsBuilder<ShareSyncDbContext>();
             optionsBuilder.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36)));
@@ -47,7 +56,9 @@ namespace ShareSync.DataImporter
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Database connection failed: {ex.Message}");
+                Console.Error.WriteLine($"ERROR: Database connection failed: {ex.Message}");
+                Environment.ExitCode = 1;
+                return;
             }
 
             var report = new DataQualityReportModel

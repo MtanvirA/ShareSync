@@ -98,16 +98,9 @@ builder.Services.AddHostedService<DsePriceBackgroundService>();
 
 // 3. Configure JWT Authentication
 var jwtSecret = builder.Configuration["Jwt:Secret"];
-if (string.IsNullOrWhiteSpace(jwtSecret))
+if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
 {
-    if (isDev)
-    {
-        jwtSecret = "ShareSyncDevSecretKeyForAcademicProjectSecurity2026#LongEnoughKey";
-    }
-    else
-    {
-        throw new InvalidOperationException("Required configuration 'Jwt:Secret' is missing in production environment.");
-    }
+    throw new InvalidOperationException("Required configuration 'Jwt:Secret' is missing or shorter than 32 characters. Configure 'Jwt__Secret' via environment variables or appsettings.Local.json.");
 }
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "ShareSyncServer";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "ShareSyncClient";

@@ -2,1072 +2,600 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <meta name="description" content="ShareSync - Transaction history" />
-
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="ShareSync - Transaction ledger and CSV batch import" />
     <title>ShareSync | Transactions</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
-    <!-- Theme initialization -->
     <script>
       (function () {
         var saved = localStorage.getItem("sharesync_theme");
         var prefDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var theme = saved === "dark" || (saved === "system" && prefDark) || (!saved && prefDark) ? "dark" : "light";
+        var theme = saved === "dark" || (saved === "system" && prefDark) ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.setAttribute("data-bs-theme", theme);
+        try {
+          var u = JSON.parse(localStorage.getItem("sharesync_user") || "{}");
+          if ((u.role || "").toUpperCase() === "ADMIN") {
+            document.documentElement.classList.add("is-admin-user");
+          }
+        } catch (_) {}
       })();
     </script>
 
-    <!-- Bootstrap -->
-
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-
-    <!-- Bootstrap Icons -->
-
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
-    />
-
-    <!-- ShareSync CSS -->
-
-    <link rel="stylesheet" href="css/style.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/sharesync-ui.css?v=sga2" />
+    <link rel="stylesheet" href="css/pages/transactions.css?v=sga2" />
   </head>
 
   <body>
-    <!-- =========================
-         TOP BAR
-    ========================== -->
+    <a class="ss-skip-link" href="#mainContent">Skip to main content</a>
 
-    <header class="topbar">
-      <div class="container-fluid px-4">
-        <div class="d-flex align-items-center justify-content-between">
-          <a href="index.html" class="brand text-decoration-none">
-            <span class="brand-mark"> S </span>
+    <div class="ss-shell">
+      <div class="ss-header-sticky">
+        <header class="ss-topbar">
+          <div class="ss-topbar-inner">
+            <a href="index.html" class="ss-brand">
+              <img src="favicon.svg" alt="" width="28" height="28" class="ss-brand-logo" aria-hidden="true" />
+              <span class="ss-brand-name">Share<span>Sync</span></span>
+            </a>
 
-            <span class="brand-name"> Share<span>Sync</span> </span>
-          </a>
-          <!-- Global Search (Feature 8) -->
-          <div class="global-search-container position-relative mx-3 flex-grow-1 d-none d-md-block" style="max-width: 420px;">
-            <div class="input-group input-group-sm">
-              <span class="input-group-text bg-body-tertiary border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: var(--color-border);">
-                <i class="bi bi-search"></i>
-              </span>
-              <input
-                type="text"
-                class="form-control bg-body-tertiary border-start-0 ps-0 text-body"
-                id="globalSearchInput"
-                placeholder="Search companies, tickers, sectors, portfolios..."
-                aria-label="Search ShareSync"
-                autocomplete="off"
-                style="border-radius: 0 8px 8px 0; border-color: var(--color-border); font-size: 13px;"
-              />
-              <button
-                class="btn btn-sm btn-link text-muted position-absolute end-0 top-50 translate-middle-y d-none pe-2 text-decoration-none"
-                id="clearGlobalSearchBtn"
-                type="button"
-                style="z-index: 5;"
-                aria-label="Clear search"
-              >
-                <i class="bi bi-x-circle-fill"></i>
-              </button>
-            </div>
-
-            <!-- Search Dropdown Results -->
-            <div class="global-search-dropdown shadow-lg border rounded-3 p-0 d-none" id="globalSearchDropdown" style="position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--color-surface); z-index: 1050; max-height: 480px; overflow-y: auto;">
-              <div id="globalSearchResults"></div>
-            </div>
-          </div>
-
-
-          <div class="d-flex align-items-center gap-2">
-            <button
-              class="icon-button theme-toggle-btn"
-              id="themeToggleBtn"
-              title="Toggle Light / Dark Mode"
-              aria-label="Toggle theme"
-            >
-              <i class="bi bi-moon-stars"></i>
-            </button>
-
-            <!-- Notifications Center -->
-            <div class="header-dropdown-wrapper position-relative">
-              <button
-                class="icon-button position-relative"
-                id="notificationBtn"
-                title="Notifications"
-                aria-label="Notifications"
-                aria-expanded="false"
-              >
-                <i class="bi bi-bell"></i>
-                <span class="notification-badge" id="notificationBadge"></span>
-              </button>
-
-              <div class="header-dropdown notification-dropdown" id="notificationDropdown">
-                <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
-                  <div class="d-flex align-items-center gap-2">
-                    <h6 class="mb-0 fw-semibold" style="font-size: 14px;">Notifications</h6>
-                    <span class="badge bg-primary rounded-pill px-2 py-1" id="notificationCountBadge" style="font-size: 11px;">3 new</span>
-                  </div>
-                  <button class="btn btn-sm btn-link text-decoration-none p-0 text-muted" id="markAllNotificationsReadBtn" style="font-size: 12px;">
-                    Mark all as read
-                  </button>
-                </div>
-
-                <div class="notification-list" id="notificationList" style="max-height: 340px; overflow-y: auto;">
-                  <div class="notification-item unread p-3 border-bottom d-flex gap-3 align-items-start" data-notif-id="1">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: rgba(16, 185, 129, 0.15); color: #10B981;">
-                      <i class="bi bi-arrow-up-right"></i>
-                    </div>
-                    <div class="flex-grow-1" style="min-width: 0;">
-                      <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-semibold text-truncate" style="font-size: 13px;">Price Target Reached</span>
-                        <span class="text-muted" style="font-size: 11px;">10m ago</span>
-                      </div>
-                      <p class="mb-0 text-muted" style="font-size: 12px; line-height: 1.4;">BEXIMCO touched your target price of ৳115.50 (+3.2% today).</p>
-                    </div>
-                    <div class="unread-dot rounded-circle bg-primary flex-shrink-0 mt-1"></div>
-                  </div>
-
-                  <div class="notification-item unread p-3 border-bottom d-flex gap-3 align-items-start" data-notif-id="2">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: rgba(59, 130, 246, 0.15); color: #3B82F6;">
-                      <i class="bi bi-cash-coin"></i>
-                    </div>
-                    <div class="flex-grow-1" style="min-width: 0;">
-                      <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-semibold text-truncate" style="font-size: 13px;">Dividend Announcement</span>
-                        <span class="text-muted" style="font-size: 11px;">2h ago</span>
-                      </div>
-                      <p class="mb-0 text-muted" style="font-size: 12px; line-height: 1.4;">GP declared cash dividend of ৳12.50 per share. Record date upcoming.</p>
-                    </div>
-                    <div class="unread-dot rounded-circle bg-primary flex-shrink-0 mt-1"></div>
-                  </div>
-
-                  <div class="notification-item unread p-3 border-bottom d-flex gap-3 align-items-start" data-notif-id="3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px; background: rgba(245, 158, 11, 0.15); color: #F59E0B;">
-                      <i class="bi bi-arrow-repeat"></i>
-                    </div>
-                    <div class="flex-grow-1" style="min-width: 0;">
-                      <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="fw-semibold text-truncate" style="font-size: 13px;">DSE Market Live Sync</span>
-                        <span class="text-muted" style="font-size: 11px;">1d ago</span>
-                      </div>
-                      <p class="mb-0 text-muted" style="font-size: 12px; line-height: 1.4;">Automated daily price updates synchronized successfully with DSE.</p>
-                    </div>
-                    <div class="unread-dot rounded-circle bg-primary flex-shrink-0 mt-1"></div>
-                  </div>
-                </div>
-
-                <div class="p-2 text-center border-top">
-                  <a href="watchlist.html" class="text-decoration-none fw-medium" style="font-size: 12px; color: var(--color-accent);">View Watchlist Alerts &rarr;</a>
-                </div>
+            <div class="ss-search-wrap">
+              <div class="ss-search-box">
+                <svg class="ss-icon ss-search-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#search"></use></svg>
+                <input type="search" class="ss-search-input" id="globalSearchInput" placeholder="Search companies, tickers, sectors..." aria-label="Search ShareSync" autocomplete="off" />
+                <button class="ss-search-clear d-none" id="clearGlobalSearchBtn" type="button" aria-label="Clear search">
+                  <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="global-search-dropdown d-none" id="globalSearchDropdown">
+                <div id="globalSearchResults"></div>
               </div>
             </div>
 
-            <!-- Profile Menu -->
-            <div class="header-dropdown-wrapper position-relative ms-2">
-              <div class="profile" id="headerProfileBtn" role="button" tabindex="0" aria-expanded="false" title="Account Menu">
-                <div class="profile-avatar" id="headerAvatar">T</div>
+            <div class="ss-topbar-right">
+              <button type="button" class="icon-button theme-toggle-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
+                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+              </button>
 
-                <div class="profile-info d-none d-md-block">
-                  <span class="profile-name" id="headerUserName"> Investor </span>
-
-                  <span class="profile-role"> Investor </span>
+              <div class="header-dropdown-wrapper">
+                <button type="button" class="icon-button" id="notificationBtn" title="Notifications" aria-label="Notifications" aria-expanded="false" aria-controls="notificationDropdown">
+                  <svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#notifications"></use></svg>
+                  <span class="notification-badge" id="notificationBadge"></span>
+                </button>
+                <div class="header-dropdown notification-dropdown" id="notificationDropdown">
+                  <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                      <h6 class="mb-0 fw-semibold" style="font-size: 13.5px;">Notifications</h6>
+                      <span class="ss-badge ss-badge-neutral" id="notificationCountBadge">0 new</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 text-muted" id="markAllNotificationsReadBtn" style="font-size: 12px;">Mark all read</button>
+                  </div>
+                  <div class="notification-list" id="notificationList">
+                    <div class="ss-empty-state py-4"><i class="bi bi-bell-slash" aria-hidden="true"></i>No notifications yet.</div>
+                  </div>
+                  <div class="p-2 text-center border-top">
+                    <a href="alerts.html" class="ss-view-link justify-content-center">View alerts <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                  </div>
                 </div>
-
-                <i class="bi bi-chevron-down profile-arrow"></i>
               </div>
 
-              <div class="header-dropdown profile-dropdown" id="profileDropdown">
-                <div class="p-3 border-bottom">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="profile-avatar flex-shrink-0" id="dropdownAvatar" style="width: 42px; height: 42px; font-size: 17px;">T</div>
-                    <div style="min-width: 0;">
-                      <div class="fw-semibold text-truncate" id="dropdownUserName" style="font-size: 14px;">Investor</div>
-                      <div class="text-muted text-truncate" id="dropdownUserEmail" style="font-size: 12px;">investor@sharesync.com</div>
+              <div class="header-dropdown-wrapper">
+                <button type="button" class="ss-profile-trigger" id="headerProfileBtn" aria-expanded="false" aria-controls="profileDropdown" aria-label="Account menu">
+                  <span class="profile-avatar" id="headerAvatar">I</span>
+                  <span class="d-none d-md-flex flex-column align-items-start">
+                    <span class="profile-name" id="headerUserName">Investor</span>
+                    <span class="profile-role">Investor</span>
+                  </span>
+                  <i class="bi bi-chevron-down d-none d-md-inline" style="font-size: 11px; color: var(--ss-text-muted);" aria-hidden="true"></i>
+                </button>
+                <div class="header-dropdown profile-dropdown" id="profileDropdown">
+                  <div class="p-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="profile-avatar profile-avatar-lg" id="dropdownAvatar">I</div>
+                      <div style="min-width: 0;">
+                        <div class="fw-semibold text-truncate" id="dropdownUserName" style="font-size: 13.5px;">Investor</div>
+                        <div class="text-muted text-truncate" id="dropdownUserEmail" style="font-size: 12px;">—</div>
+                      </div>
                     </div>
+                    <div class="mt-2"><span class="ss-badge ss-badge-neutral" id="dropdownUserRole">INVESTOR</span></div>
                   </div>
-                  <div class="mt-2">
-                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-0" style="font-size: 11px;" id="dropdownUserRole">INVESTOR</span>
+                  <div class="py-1 border-bottom">
+                    <a href="admin.html" class="dropdown-item-link px-3 py-2 align-items-center gap-2 text-danger fw-semibold admin-only-nav" id="adminDropdownLink"><i class="bi bi-shield-lock text-danger" aria-hidden="true"></i><span>Admin Control Panel</span></a>
+                    <a href="settings.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2"><i class="bi bi-person" aria-hidden="true"></i><span>Profile &amp; Settings</span></a>
+                    <a href="portfolio.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2"><i class="bi bi-briefcase" aria-hidden="true"></i><span>My Portfolios</span></a>
+                    <a href="transactions.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2"><i class="bi bi-receipt" aria-hidden="true"></i><span>Transaction History</span></a>
                   </div>
-                </div>
-
-                <div class="py-2 border-bottom">
-                  <a href="settings.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2">
-                    <i class="bi bi-person"></i>
-                    <span>My Profile & Settings</span>
-                  </a>
-                  <a href="portfolio.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2">
-                    <i class="bi bi-pie-chart"></i>
-                    <span>My Portfolios</span>
-                  </a>
-                  <a href="transactions.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2">
-                    <i class="bi bi-receipt"></i>
-                    <span>Transaction History</span>
-                  </a>
-                </div>
-
-                <div class="p-2 border-bottom">
-                  <div class="d-flex align-items-center justify-content-between px-2 py-1">
-                    <span class="text-muted d-flex align-items-center gap-2" style="font-size: 13px;">
-                      <i class="bi bi-moon-stars" style="font-size: 14px;"></i> Dark Mode
-                    </span>
+                  <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="text-muted d-flex align-items-center gap-2" style="font-size: 12.5px;"><i class="bi bi-moon-stars" aria-hidden="true"></i> Dark Mode</span>
                     <div class="form-check form-switch m-0 p-0" style="min-height: auto;">
-                      <input class="form-check-input ms-0" type="checkbox" role="switch" id="dropdownThemeSwitch" style="cursor: pointer;">
+                      <input class="form-check-input ms-0" type="checkbox" role="switch" id="dropdownThemeSwitch" aria-label="Toggle dark mode" style="cursor: pointer;" />
                     </div>
                   </div>
-                </div>
-
-                <div class="p-2">
-                  <button class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2 w-100 border-0 bg-transparent text-danger" id="dropdownLogoutBtn">
-                    <i class="bi bi-box-arrow-right text-danger"></i>
-                    <span>Sign Out</span>
-                  </button>
+                  <div class="p-1">
+                    <button type="button" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2 w-100 border-0 bg-transparent negative-text" id="dropdownLogoutBtn">
+                      <i class="bi bi-box-arrow-right negative-text" aria-hidden="true"></i><span>Sign Out</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </header>
+        </header>
 
-    <!-- =========================
-         APPLICATION LAYOUT
-    ========================== -->
-
-    <div class="app-layout">
-      <!-- SIDEBAR -->
-
-      <aside class="sidebar">
-        <div class="sidebar-section">
-          <p class="sidebar-label">Workspace</p>
-
-          <nav class="sidebar-nav">
-            <a href="index.html" class="sidebar-link">
-              <i class="bi bi-grid-1x2-fill"></i>
-
-              <span> Dashboard </span>
-            </a>
-
-            <a href="portfolio.html" class="sidebar-link">
-              <i class="bi bi-briefcase"></i>
-
-              <span> Portfolio </span>
-            </a>
-
-                        <a href="investment-intelligence.html" class="sidebar-link">
-              <i class="bi bi-graph-up-arrow"></i>
-              <span>Investment Intel</span>
-            </a>
-
-<a href="analytics.html" class="sidebar-link">
-              <i class="bi bi-pie-chart-fill"></i>
-
-              <span> Analytics </span>
-            </a>
-
-            <a href="simulator.html" class="sidebar-link">
-              <i class="bi bi-cpu"></i>
-              <span>Simulator</span>
-            </a>
-
-            <a href="goals.html" class="sidebar-link">
-              <i class="bi bi-bullseye"></i>
-              <span>Goals</span>
-            </a>
-
-            <a href="transactions.html" class="sidebar-link active">
-              <i class="bi bi-arrow-left-right"></i>
-
-              <span> Transactions </span>
-            </a>
-
-            <a href="watchlist.html" class="sidebar-link">
-              <i class="bi bi-bookmark"></i>
-
-              <span> Watchlist </span>
-            </a>
-
-            <a href="alerts.html" class="sidebar-link">
-              <i class="bi bi-bell"></i>
-
-              <span> Alerts </span>
-            </a>
-
-            <a href="dividends.html" class="sidebar-link">
-              <i class="bi bi-cash-stack"></i>
-
-              <span> Dividends </span>
-            </a>
-
-            <a href="reports.html" class="sidebar-link">
-              <i class="bi bi-bar-chart-line"></i>
-
-              <span> Reports </span>
-            </a>
-
-            <!-- Compact More Dropdown -->
-            <div class="dropdown d-inline-block position-relative" id="navMoreDropdown">
-              <button
-                class="sidebar-link dropdown-toggle bg-transparent border-0"
-                type="button"
-                id="moreNavDropdownBtn"
-                data-bs-toggle="dropdown"
-                data-bs-popper-config='{"strategy":"fixed"}'
-                aria-expanded="false"
-              >
-                <i class="bi bi-three-dots"></i>
-                <span>More</span>
+        <nav class="ss-subnav" aria-label="Primary navigation">
+          <div class="ss-subnav-inner">
+            <div class="ss-subnav-scroll">
+              <a href="index.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#overview"></use></svg><span>Overview</span></a>
+              <a href="portfolio.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#portfolio"></use></svg><span>Portfolio</span></a>
+              <a href="transactions.html" class="ss-nav-link active" aria-current="page"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#transactions"></use></svg><span>Transactions</span></a>
+              <a href="analytics.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#analytics"></use></svg><span>Analytics</span></a>
+              <a href="investment-intelligence.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#investment-intelligence"></use></svg><span>Investment Intel</span></a>
+              <a href="watchlist.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#watchlist"></use></svg><span>Watchlist</span></a>
+              <a href="company.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#companies"></use></svg><span>Companies</span></a>
+              <a href="goals.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#goals"></use></svg><span>Goals</span></a>
+              <a href="dividends.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#dividends"></use></svg><span>Dividends</span></a>
+              <a href="reports.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#reports"></use></svg><span>Reports</span></a>
+            </div>
+            <div class="dropdown ss-subnav-more" id="navMoreDropdown">
+              <button class="ss-nav-link dropdown-toggle" type="button" id="moreNavDropdownBtn" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+                <svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#more"></use></svg><span>More</span>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end shadow border" aria-labelledby="moreNavDropdownBtn" style="min-width: 210px; font-size: 13px; z-index: 1060;">
-                <li>
-                  <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="learning-center.html" id="navLearningCenterLink">
-                    <i class="bi bi-mortarboard-fill text-primary"></i>
-                    <span>Learn &amp; Formulas</span>
-                  </a>
-                </li>
-                <li>
-                  <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="activity.html" id="navActivityLink">
-                    <i class="bi bi-clock-history"></i>
-                    <span>Activity Log</span>
-                  </a>
-                </li>
-                <li class="admin-only-nav"><hr class="dropdown-divider my-1"></li>
-                <li class="admin-only-nav">
-                  <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger fw-semibold admin-only-nav" href="admin.html" id="adminNavTabLink">
-                    <i class="bi bi-shield-lock-fill text-danger"></i>
-                    <span>Admin Control</span>
-                  </a>
-                </li>
+              <ul class="dropdown-menu dropdown-menu-end ss-subnav-menu" aria-labelledby="moreNavDropdownBtn">
+                <li><a class="dropdown-item" href="simulator.html"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#simulator"></use></svg><span>Simulator</span></a></li>
+                <li><a class="dropdown-item" href="alerts.html"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#alerts"></use></svg><span>Alerts</span></a></li>
+                <li><a class="dropdown-item" href="learning-center.html" id="navLearningCenterLink"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#learning-center"></use></svg><span>Learning Center</span></a></li>
+                <li><a class="dropdown-item" href="activity.html" id="navActivityLink"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#activity"></use></svg><span>Activity Log</span></a></li>
+                <li><a class="dropdown-item" href="settings.html"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#settings"></use></svg><span>Settings</span></a></li>
+                <li class="admin-only-nav"><hr class="dropdown-divider" /></li>
+                <li class="admin-only-nav"><a class="dropdown-item negative-text fw-semibold admin-only-nav" href="admin.html" id="adminNavTabLink"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#admin"></use></svg><span>Admin Control</span></a></li>
               </ul>
             </div>
-          </nav>
-        </div>
+          </div>
+        </nav>
+      </div>
 
-        <div class="sidebar-section sidebar-bottom">
-          <p class="sidebar-label">Account</p>
-
-          <nav class="sidebar-nav">
-            <a href="settings.html" class="sidebar-link">
-              <i class="bi bi-gear"></i>
-
-              <span> Settings </span>
-            </a>
-
-            
-          </nav>
-        </div>
-      </aside>
-
-      <!-- =========================
-             MAIN CONTENT
-        ========================== -->
-
-      <main class="main-content">
-        <div class="content-container">
-          <!-- PAGE HEADER -->
-
-          <section class="page-header">
+      <main class="ss-main ss-page-enter" id="mainContent">
+        <div class="ss-container">
+          <!-- Page Header -->
+          <section class="ss-page-header" aria-label="Transactions header">
             <div>
-              <p class="eyebrow">TRANSACTIONS</p>
-
-              <h1>Transaction history</h1>
-
-              <p class="page-description">
-                Record and review your portfolio activity.
-              </p>
+              <p class="ss-eyebrow mb-1">Transactions</p>
+              <h1 class="ss-page-title">Transaction history</h1>
+              <p class="ss-section-subtitle">Record BUY/SELL executions, import CSV batches, and audit your ledger.</p>
             </div>
-
-            <div class="d-flex align-items-center gap-2">
+            <div class="ss-page-actions">
               <button class="secondary-button" id="openCsvImportBtn" type="button">
-                <i class="bi bi-file-earmark-arrow-up"></i>
-                Import CSV
+                <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i> Import CSV
               </button>
-              <button class="primary-button" id="openTransactionForm">
-                <i class="bi bi-plus-lg"></i>
-                Add transaction
+              <button class="primary-button" id="openTransactionForm" type="button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add transaction
               </button>
             </div>
           </section>
 
-          <!-- =========================
-                     CSV IMPORT WORKFLOW
-                ========================== -->
-
-          <section
-            class="dashboard-card csv-import-card form-hidden mb-4"
-            id="csvImportCard"
-          >
-            <div class="card-header border-bottom pb-3 mb-3">
+          <!-- 4-Step CSV Import Wizard -->
+          <section class="ss-panel form-hidden mb-4" id="csvImportCard" aria-labelledby="csvImportTitle">
+            <div class="ss-panel-header border-bottom pb-3 mb-3">
               <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1" style="font-size: 11px; font-weight: 600;">
-                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>BATCH IMPORT
-                  </span>
-                  <h2 class="mb-0" id="csvImportTitle">Import Transactions from CSV</h2>
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                  <span class="ss-badge ss-badge-brand">Batch Import</span>
+                  <h2 class="ss-section-title" id="csvImportTitle">Import Transactions from CSV</h2>
                 </div>
-                <p class="text-muted mb-0" id="csvImportSubtitle" style="font-size: 13px;">
-                  Upload transaction history with automated multi-tier validation, oversell protection, and atomic execution.
-                </p>
+                <p class="ss-section-subtitle" id="csvImportSubtitle">Upload transaction history with automated multi-tier validation, oversell protection, and atomic execution.</p>
               </div>
-
               <div class="d-flex align-items-center gap-2">
-                <button
-                  type="button"
-                  class="secondary-button btn-sm"
-                  id="downloadCsvTemplateBtn"
-                  title="Download sample CSV template"
-                  style="font-size: 12px; padding: 6px 12px;"
-                >
-                  <i class="bi bi-download me-1"></i> Sample Template
+                <button type="button" class="secondary-button" id="downloadCsvTemplateBtn" title="Download sample CSV template">
+                  <i class="bi bi-download" aria-hidden="true"></i> Sample Template
                 </button>
-
-                <button
-                  type="button"
-                  class="close-form-button"
-                  id="closeCsvImportBtn"
-                  title="Close import panel"
-                  aria-label="Close import"
-                >
-                  <i class="bi bi-x-lg"></i>
+                <button type="button" class="close-form-button" id="closeCsvImportBtn" title="Close import panel" aria-label="Close import">
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
 
-            <!-- Stepper indicators -->
-            <div class="csv-import-stepper mb-4">
-              <div class="stepper-step active" id="step1Indicator">
-                <span class="step-num">1</span>
-                <span class="step-label">Upload &amp; Portfolio</span>
+            <div class="ss-panel-body">
+              <div class="csv-import-stepper mb-4">
+                <div class="stepper-step active" id="step1Indicator"><span class="step-num">1</span><span class="step-label">Upload &amp; Portfolio</span></div>
+                <div class="stepper-line" id="stepLine1"></div>
+                <div class="stepper-step" id="step2Indicator"><span class="step-num">2</span><span class="step-label">Validate &amp; Preview</span></div>
+                <div class="stepper-line" id="stepLine2"></div>
+                <div class="stepper-step" id="step3Indicator"><span class="step-num">3</span><span class="step-label">Confirm &amp; Execute</span></div>
+                <div class="stepper-line" id="stepLine3"></div>
+                <div class="stepper-step" id="step4Indicator"><span class="step-num">4</span><span class="step-label">Summary</span></div>
               </div>
-              <div class="stepper-line" id="stepLine1"></div>
-              <div class="stepper-step" id="step2Indicator">
-                <span class="step-num">2</span>
-                <span class="step-label">Validate &amp; Preview</span>
-              </div>
-              <div class="stepper-line" id="stepLine2"></div>
-              <div class="stepper-step" id="step3Indicator">
-                <span class="step-num">3</span>
-                <span class="step-label">Confirm &amp; Execute</span>
-              </div>
-              <div class="stepper-line" id="stepLine3"></div>
-              <div class="stepper-step" id="step4Indicator">
-                <span class="step-num">4</span>
-                <span class="step-label">Summary</span>
-              </div>
-            </div>
 
-            <!-- STEP 1: UPLOAD & PORTFOLIO SELECTION -->
-            <div class="csv-import-step-panel" id="csvStep1Panel">
-              <div class="row g-3 mb-4">
-                <div class="col-md-6">
-                  <label for="csvPortfolioSelect" class="form-label fw-semibold" style="font-size: 13px;">
-                    Target Portfolio <span class="text-danger">*</span>
-                  </label>
-                  <select id="csvPortfolioSelect" class="form-select" required>
-                    <option value="">Select target portfolio</option>
-                  </select>
-                  <small class="text-muted" style="font-size: 11px;">Transactions will be validated and imported into this portfolio.</small>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label fw-semibold" style="font-size: 13px;">
-                    Expected CSV Header Columns
-                  </label>
-                  <div class="p-2 rounded bg-body-tertiary border font-monospace text-truncate" style="font-size: 11px; line-height: 1.4;">
-                    transaction_date,company_ticker,transaction_type,quantity,price_per_share
+              <!-- Step 1 -->
+              <div class="csv-import-step-panel" id="csvStep1Panel">
+                <div class="row g-3 mb-4">
+                  <div class="col-md-6">
+                    <label for="csvPortfolioSelect" class="form-label fw-semibold" style="font-size: 12.5px;">Target Portfolio <span class="negative-text">*</span></label>
+                    <select id="csvPortfolioSelect" class="form-select filter-select" required style="height: 38px;">
+                      <option value="">Select target portfolio</option>
+                    </select>
+                    <small class="text-muted" style="font-size: 11px;">Transactions will be validated and imported into this portfolio.</small>
                   </div>
-                </div>
-              </div>
-
-              <!-- Drag & Drop Zone -->
-              <div class="csv-dropzone" id="csvDropzone">
-                <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" class="d-none" />
-                <div class="dropzone-content text-center py-4">
-                  <div class="dropzone-icon mb-2">
-                    <i class="bi bi-cloud-arrow-up fs-1 text-primary"></i>
-                  </div>
-                  <h5 class="fw-semibold mb-1" style="font-size: 15px;">Drag and drop your CSV file here</h5>
-                  <p class="text-muted mb-2" style="font-size: 13px;">or click to browse your computer</p>
-                  <span class="badge bg-secondary-subtle text-secondary border px-2 py-1" style="font-size: 11px;">
-                    Supports .csv (Max 5MB, up to 1,000 rows)
-                  </span>
-                </div>
-              </div>
-
-              <!-- Selected File Card (hidden by default) -->
-              <div class="selected-file-card d-none p-3 rounded border bg-body-tertiary mt-3" id="selectedFileCard">
-                <div class="d-flex align-items-center justify-content-between">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle p-2 bg-primary-subtle text-primary">
-                      <i class="bi bi-file-earmark-spreadsheet fs-4"></i>
-                    </div>
-                    <div>
-                      <div class="fw-semibold" id="selectedFileName" style="font-size: 13px;">file.csv</div>
-                      <small class="text-muted" id="selectedFileSize" style="font-size: 11px;">0 KB</small>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold" style="font-size: 12.5px;">Expected CSV Header Columns</label>
+                    <div class="p-2 rounded border ss-num text-truncate" style="background: var(--ss-surface-muted); font-size: 11.5px; line-height: 1.8;">
+                      transaction_date,company_ticker,transaction_type,quantity,price_per_share
                     </div>
                   </div>
-                  <button type="button" class="btn btn-sm btn-outline-danger" id="removeFileBtn" title="Remove file">
-                    <i class="bi bi-trash"></i> Remove
+                </div>
+
+                <div class="csv-dropzone" id="csvDropzone">
+                  <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" class="d-none" />
+                  <div class="dropzone-content text-center py-2">
+                    <i class="bi bi-cloud-arrow-up fs-2 d-block mb-2" style="color: var(--ss-primary);" aria-hidden="true"></i>
+                    <h5 class="fw-semibold mb-1" style="font-size: 14.5px;">Drag and drop your CSV file here</h5>
+                    <p class="text-muted mb-2" style="font-size: 12.5px;">or click to browse your computer</p>
+                    <span class="ss-badge ss-badge-neutral">Supports .csv (Max 5MB, up to 1,000 rows)</span>
+                  </div>
+                </div>
+
+                <div class="selected-file-card d-none p-3 rounded border mt-3" id="selectedFileCard" style="background: var(--ss-surface-muted);">
+                  <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="company-logo"><i class="bi bi-file-earmark-spreadsheet fs-5" aria-hidden="true"></i></span>
+                      <div>
+                        <div class="fw-semibold" id="selectedFileName" style="font-size: 13px;">file.csv</div>
+                        <small class="text-muted ss-num" id="selectedFileSize" style="font-size: 11px;">0 KB</small>
+                      </div>
+                    </div>
+                    <button type="button" class="secondary-button ss-danger-outline" id="removeFileBtn" title="Remove file">
+                      <i class="bi bi-trash" aria-hidden="true"></i> Remove
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <a class="ss-view-link" data-bs-toggle="collapse" href="#pasteCsvCollapse" role="button" aria-expanded="false">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Or paste CSV text directly
+                  </a>
+                  <div class="collapse mt-2" id="pasteCsvCollapse">
+                    <div class="p-2 rounded border" style="background: var(--ss-surface-muted);">
+                      <textarea class="form-control ss-num" id="csvRawTextInput" rows="5" placeholder="transaction_date,company_ticker,transaction_type,quantity,price_per_share&#10;2026-10-01,GP,BUY,100,410&#10;2026-10-05,GP,SELL,20,420" style="font-size: 12px;"></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="secondary-button" id="cancelCsvStep1Btn">Cancel</button>
+                  <button type="button" class="primary-button" id="parseAndValidateBtn" disabled>
+                    <i class="bi bi-shield-check" aria-hidden="true"></i> Parse &amp; Validate CSV
                   </button>
                 </div>
               </div>
 
-              <!-- Raw CSV text paste toggle -->
-              <div class="mt-3">
-                <a class="text-decoration-none fw-medium" data-bs-toggle="collapse" href="#pasteCsvCollapse" role="button" aria-expanded="false" style="font-size: 12px; color: var(--color-accent);">
-                  <i class="bi bi-pencil-square me-1"></i> Or paste CSV text directly...
-                </a>
-                <div class="collapse mt-2" id="pasteCsvCollapse">
-                  <div class="card card-body p-2 border">
-                    <textarea class="form-control font-monospace" id="csvRawTextInput" rows="5" placeholder="transaction_date,company_ticker,transaction_type,quantity,price_per_share&#10;2026-10-01,GP,BUY,100,410&#10;2026-10-05,GP,SELL,20,420" style="font-size: 12px;"></textarea>
+              <!-- Step 2 -->
+              <div class="csv-import-step-panel d-none" id="csvStep2Panel">
+                <div class="row g-3 mb-3" id="previewSummaryCards">
+                  <div class="col-6 col-md-3"><div class="csv-summary-box"><div class="text-muted" style="font-size: 12px;">Total Rows</div><div class="fs-4 fw-semibold ss-num" id="previewTotalRows">0</div></div></div>
+                  <div class="col-6 col-md-3"><div class="csv-summary-box is-valid"><div style="font-size: 12px;">Valid Rows</div><div class="fs-4 fw-semibold ss-num" id="previewValidRows">0</div></div></div>
+                  <div class="col-6 col-md-3"><div class="csv-summary-box is-invalid"><div style="font-size: 12px;">Invalid Rows</div><div class="fs-4 fw-semibold ss-num" id="previewInvalidRows">0</div></div></div>
+                  <div class="col-6 col-md-3"><div class="csv-summary-box is-brand"><div style="font-size: 12px;">Total Volume</div><div class="fs-4 fw-semibold ss-num" id="previewTotalAmount">৳0.00</div></div></div>
+                </div>
+
+                <div id="previewStatusAlert" class="alert mb-3" role="alert"></div>
+
+                <div class="csv-summary-box mb-3" id="importModeCard">
+                  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                    <div>
+                      <h6 class="mb-1 fw-semibold" style="font-size: 13px;">Import Mode</h6>
+                      <p class="text-muted mb-0" id="importModeDesc" style="font-size: 12px;">Atomic Import (Default): All valid rows insert or NO rows insert. Guarantees complete database integrity.</p>
+                    </div>
+                    <div class="form-check form-switch m-0 flex-shrink-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="allowPartialImportSwitch" />
+                      <label class="form-check-label fw-medium ms-1" for="allowPartialImportSwitch" style="font-size: 12px;">Allow Partial Import</label>
+                    </div>
                   </div>
+                  <div class="mt-2 warning-text d-none" id="partialModeWarning" style="font-size: 11.5px;">
+                    <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                    Partial mode enabled: Only valid rows will be imported. Invalid rows will be skipped and recorded in the summary report.
+                  </div>
+                </div>
+
+                <div class="ss-table-wrap border rounded mb-3" style="max-height: 380px; overflow-y: auto;" role="region" tabindex="0" aria-label="CSV validation preview">
+                  <table class="holdings-table mb-0" id="csvPreviewTable">
+                    <thead>
+                      <tr>
+                        <th scope="col" style="width: 55px;">Row</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Ticker</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Validation / Errors</th>
+                      </tr>
+                    </thead>
+                    <tbody id="csvPreviewTableBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between gap-2 pt-3 border-top flex-wrap">
+                  <button type="button" class="secondary-button" id="backToUploadBtn"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Upload</button>
+                  <button type="button" class="primary-button" id="confirmImportBtn"><i class="bi bi-check2-circle" aria-hidden="true"></i> Confirm &amp; Import</button>
                 </div>
               </div>
 
-              <div class="d-flex align-items-center justify-content-end gap-2 mt-4 pt-3 border-top">
-                <button type="button" class="secondary-button" id="cancelCsvStep1Btn">Cancel</button>
-                <button type="button" class="primary-button" id="parseAndValidateBtn" disabled>
-                  <i class="bi bi-shield-check me-1"></i> Parse &amp; Validate CSV
-                </button>
+              <!-- Step 3 -->
+              <div class="csv-import-step-panel d-none text-center py-5" id="csvStep3Panel">
+                <div class="spinner-border mb-3" style="width: 2.5rem; height: 2.5rem; color: var(--ss-primary);" role="status">
+                  <span class="visually-hidden">Loading…</span>
+                </div>
+                <h5 class="fw-semibold mb-1" id="progressStatusTitle">Executing Database Transaction…</h5>
+                <p class="text-muted mb-3" id="progressStatusSubtitle" style="font-size: 13px;">Inserting transactions atomically and generating audit records.</p>
+                <div class="progress mx-auto" style="max-width: 360px; height: 6px; background: var(--ss-surface-muted);">
+                  <div class="progress-bar" role="progressbar" style="width: 100%; background: var(--ss-primary);"></div>
+                </div>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="csv-import-step-panel d-none" id="csvStep4Panel">
+                <div class="text-center py-4 border-bottom mb-4">
+                  <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 56px; height: 56px; background: var(--ss-profit-tint); color: var(--ss-profit);">
+                    <i class="bi bi-check-circle-fill fs-2" aria-hidden="true"></i>
+                  </div>
+                  <h4 class="fw-semibold mb-1" id="resultHeaderTitle">Import Completed Successfully</h4>
+                  <p class="text-muted mb-0" id="resultHeaderSubtitle" style="font-size: 13px;">All transactions have been saved and audited.</p>
+                </div>
+
+                <div class="row g-3 mb-4" id="resultStatsRow">
+                  <div class="col-6 col-md-3"><div class="csv-summary-box text-center"><small class="text-muted d-block mb-1">Portfolio</small><strong class="fs-6" id="resultPortfolioName">-</strong></div></div>
+                  <div class="col-6 col-md-3"><div class="csv-summary-box is-valid text-center"><small class="d-block mb-1">Imported</small><strong class="fs-5 ss-num" id="resultImportedCount">0</strong></div></div>
+                  <div class="col-6 col-md-3"><div class="csv-summary-box text-center"><small class="text-muted d-block mb-1">Skipped</small><strong class="fs-5 ss-num" id="resultSkippedCount">0</strong></div></div>
+                  <div class="col-6 col-md-3"><div class="csv-summary-box is-brand text-center"><small class="d-block mb-1">Total Volume</small><strong class="fs-5 ss-num" id="resultTotalAmount">৳0.00</strong></div></div>
+                </div>
+
+                <div class="mb-4 d-none" id="resultSkippedTableContainer">
+                  <h6 class="fw-semibold negative-text mb-2" style="font-size: 13px;"><i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i> Skipped Rows Report</h6>
+                  <div class="ss-table-wrap border rounded" role="region" tabindex="0" aria-label="Skipped rows report">
+                    <table class="holdings-table mb-0">
+                      <thead>
+                        <tr>
+                          <th scope="col">Row</th>
+                          <th scope="col">Field</th>
+                          <th scope="col">Problem</th>
+                          <th scope="col">Suggested Correction</th>
+                        </tr>
+                      </thead>
+                      <tbody id="resultSkippedTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-center gap-2 pt-3 flex-wrap">
+                  <button type="button" class="secondary-button" id="importAnotherCsvBtn"><i class="bi bi-upload" aria-hidden="true"></i> Import Another File</button>
+                  <button type="button" class="primary-button" id="viewImportedTransactionsBtn"><i class="bi bi-receipt" aria-hidden="true"></i> View Transaction History</button>
+                </div>
               </div>
             </div>
+          </section>
 
-            <!-- STEP 2: VALIDATION RESULTS & PREVIEW -->
-            <div class="csv-import-step-panel d-none" id="csvStep2Panel">
-              <!-- Summary Metric Cards -->
-              <div class="row g-3 mb-3" id="previewSummaryCards">
-                <div class="col-6 col-md-3">
-                  <div class="p-3 rounded border bg-body-tertiary">
-                    <div class="text-muted mb-1" style="font-size: 12px;">Total Rows</div>
-                    <div class="fs-4 fw-bold" id="previewTotalRows">0</div>
+          <!-- Manual Transaction Form -->
+          <section class="ss-panel form-hidden mb-4" id="transactionFormCard" aria-labelledby="transactionFormTitle">
+            <div class="ss-panel-header border-bottom pb-3 mb-3">
+              <div>
+                <h2 class="ss-section-title" id="transactionFormTitle">Add transaction</h2>
+                <p class="ss-section-subtitle" id="transactionFormSubtitle">Record a BUY or SELL transaction.</p>
+              </div>
+              <button type="button" class="close-form-button" id="closeTransactionForm" title="Close form" aria-label="Close form">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="ss-panel-body">
+              <form id="transactionForm">
+                <input type="hidden" id="transactionFormId" value="" />
+
+                <div class="transaction-type">
+                  <label>Transaction type</label>
+                  <div class="type-buttons" role="group" aria-label="Transaction type">
+                    <button type="button" class="type-button active" data-type="BUY" aria-pressed="true"><i class="bi bi-arrow-down-left" aria-hidden="true"></i> Buy</button>
+                    <button type="button" class="type-button" data-type="SELL" aria-pressed="false"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> Sell</button>
+                  </div>
+                  <input type="hidden" id="transactionType" value="BUY" />
+                </div>
+
+                <div class="transaction-form-grid">
+                  <div class="form-field">
+                    <label for="portfolio">Portfolio</label>
+                    <select id="portfolio" required><option value="">Select portfolio</option></select>
+                  </div>
+
+                  <div class="form-field">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label for="company">Company</label>
+                      <a href="javascript:void(0)" onclick="window.openDseMarketModal({ targetSelectId: 'company' })" class="ss-view-link" style="font-size: 11px;"><i class="bi bi-bank" aria-hidden="true"></i> Add from DSE Market</a>
+                    </div>
+                    <select id="company" required><option value="">Select company</option></select>
+                  </div>
+
+                  <div id="txSecurityInfoCard" class="d-none" style="grid-column: 1 / -1;">
+                    <div class="p-2 px-3 rounded border d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: var(--ss-surface-muted); font-size: 12px;">
+                      <div class="d-flex align-items-center gap-3">
+                        <div><span class="text-muted me-1">Asset Type:</span><span id="txAssetTypeBadge" class="ss-badge ss-badge-brand">EQUITY</span></div>
+                        <div><span class="text-muted me-1">Currency:</span><span id="txCurrencyBadge" class="ss-badge ss-badge-neutral">BDT</span></div>
+                      </div>
+                      <div id="txFxRateInfo" class="d-none align-items-center gap-3 text-muted">
+                        <div><span>Exchange Rate:</span><strong id="txFxRateVal" class="text-body ms-1 ss-num">1 USD = 121.50 BDT</strong></div>
+                        <div><span>Base-Currency Value:</span><strong id="txBaseCurrencyVal" class="ms-1 ss-num" style="color: var(--ss-primary);">৳0.00</strong></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" min="1" step="1" placeholder="e.g. 100" required />
+                    <small id="availableSharesHint" class="text-muted d-none">Available to sell: <strong id="availableSharesVal" class="ss-num" style="color: var(--ss-primary);">0</strong> shares</small>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="price">Price per share</label>
+                    <div class="input-with-prefix">
+                      <span id="txPricePrefix">৳</span>
+                      <input type="number" id="price" min="0.01" step="0.01" placeholder="e.g. 120.00" required />
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="transactionFee">Fee / Commission <span>(optional)</span></label>
+                    <div class="input-with-prefix">
+                      <span id="txFeePrefix">৳</span>
+                      <input type="number" id="transactionFee" min="0" step="0.01" value="0.00" placeholder="e.g. 15.00" />
+                    </div>
+                    <small id="netCashImpactHint" class="text-muted" style="font-size: 11px;">Net cash impact: <strong id="netCashImpactVal" class="ss-num" style="color: var(--ss-primary);">৳0.00</strong></small>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="transactionDate">Transaction date</label>
+                    <input type="date" id="transactionDate" required />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="notes">Notes <span>(optional)</span></label>
+                    <input type="text" id="notes" placeholder="Add a note" />
                   </div>
                 </div>
-                <div class="col-6 col-md-3">
-                  <div class="p-3 rounded border bg-success-subtle text-success border-success-subtle">
-                    <div class="text-success-emphasis mb-1" style="font-size: 12px;">Valid Rows</div>
-                    <div class="fs-4 fw-bold" id="previewValidRows">0</div>
-                  </div>
+
+                <div class="form-actions">
+                  <button type="button" class="secondary-button" id="cancelTransaction">Cancel</button>
+                  <button type="submit" class="primary-button"><i class="bi bi-check2" aria-hidden="true"></i> Save transaction</button>
                 </div>
-                <div class="col-6 col-md-3">
-                  <div class="p-3 rounded border bg-danger-subtle text-danger border-danger-subtle">
-                    <div class="text-danger-emphasis mb-1" style="font-size: 12px;">Invalid Rows</div>
-                    <div class="fs-4 fw-bold" id="previewInvalidRows">0</div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Transaction Ledger & Filter Toolbar -->
+          <section class="ss-panel" aria-labelledby="allTransactionsHeading">
+            <div class="ss-panel-header border-bottom pb-3 mb-3">
+              <div>
+                <h2 class="ss-section-title" id="allTransactionsHeading">All transactions</h2>
+                <p id="transactionCountSubtitle" class="ss-section-subtitle">Loading transactions…</p>
+              </div>
+              <button class="secondary-button" id="exportTransactions" type="button">
+                <i class="bi bi-download" aria-hidden="true"></i> Export
+              </button>
+            </div>
+
+            <div class="ss-panel-body">
+              <div class="advanced-filter-panel">
+                <form id="txFilterForm" onsubmit="return false;">
+                  <div class="row g-2 mb-2">
+                    <div class="col-6 col-md-3">
+                      <label for="transactionPortfolioFilter" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Portfolio</label>
+                      <select class="form-select form-select-sm filter-select w-100" id="transactionPortfolioFilter" aria-label="Filter transactions by portfolio"><option value="all">All portfolios</option></select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label for="transactionCompanyFilter" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Company</label>
+                      <select class="form-select form-select-sm filter-select w-100" id="transactionCompanyFilter" aria-label="Filter transactions by company"><option value="all">All companies</option></select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="transactionTypeFilter" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Type</label>
+                      <select class="form-select form-select-sm filter-select w-100" id="transactionTypeFilter" aria-label="Filter transactions by type"><option value="all">All types</option><option value="BUY">Buy</option><option value="SELL">Sell</option></select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="txFilterDateFrom" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">From</label>
+                      <input type="date" class="form-control form-control-sm filter-select w-100" id="txFilterDateFrom" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="txFilterDateTo" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">To</label>
+                      <input type="date" class="form-control form-control-sm filter-select w-100" id="txFilterDateTo" />
+                    </div>
                   </div>
-                </div>
-                <div class="col-6 col-md-3">
-                  <div class="p-3 rounded border bg-primary-subtle text-primary border-primary-subtle">
-                    <div class="text-primary-emphasis mb-1" style="font-size: 12px;">Total Volume</div>
-                    <div class="fs-4 fw-bold" id="previewTotalAmount">৳0.00</div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-6 col-md-2">
+                      <label for="txFilterMinPrice" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Min Price (৳)</label>
+                      <input type="number" step="0.01" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMinPrice" placeholder="0.00" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="txFilterMaxPrice" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Max Price (৳)</label>
+                      <input type="number" step="0.01" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMaxPrice" placeholder="Any" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="txFilterMinQty" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Min Qty</label>
+                      <input type="number" step="1" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMinQty" placeholder="0" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="txFilterMaxQty" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Max Qty</label>
+                      <input type="number" step="1" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMaxQty" placeholder="Any" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="txSortBy" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Sort By</label>
+                      <select class="form-select form-select-sm filter-select w-100" id="txSortBy">
+                        <option value="date">Date</option>
+                        <option value="quantity">Quantity</option>
+                        <option value="price">Price</option>
+                        <option value="value">Transaction Value</option>
+                      </select>
+                    </div>
+                    <div class="col-6 col-md-2">
+                      <label for="txSortDirection" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Order</label>
+                      <select class="form-select form-select-sm filter-select w-100" id="txSortDirection">
+                        <option value="desc">Descending</option>
+                        <option value="asc">Ascending</option>
+                      </select>
+                    </div>
                   </div>
-                </div>
+
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                    <div class="d-flex align-items-center gap-2">
+                      <label for="txPageSize" class="text-muted mb-0" style="font-size: 12px;">Per Page:</label>
+                      <select class="form-select form-select-sm filter-select" id="txPageSize" style="width: 76px;">
+                        <option value="10">10</option>
+                        <option value="25" selected>25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                      </select>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <button type="button" class="secondary-button" id="txResetFiltersBtn" style="height: 32px; font-size: 12px;"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reset</button>
+                      <button type="button" class="primary-button" id="txApplyFiltersBtn" style="height: 32px; font-size: 12px;"><i class="bi bi-funnel" aria-hidden="true"></i> Apply Filters</button>
+                    </div>
+                  </div>
+                </form>
               </div>
 
-              <!-- Status Alert Banner -->
-              <div id="previewStatusAlert" class="alert mb-3" role="alert"></div>
-
-              <!-- Mode Selection Box -->
-              <div class="p-3 rounded border mb-3 bg-body-tertiary" id="importModeCard">
-                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
-                  <div>
-                    <h6 class="mb-1 fw-semibold" style="font-size: 13px;">Import Mode</h6>
-                    <p class="text-muted mb-0" id="importModeDesc" style="font-size: 12px;">
-                      Atomic Import (Default): All valid rows insert or NO rows insert. Guarantees complete database integrity.
-                    </p>
-                  </div>
-                  <div class="form-check form-switch m-0 flex-shrink-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="allowPartialImportSwitch">
-                    <label class="form-check-label fw-medium ms-1" for="allowPartialImportSwitch" style="font-size: 12px;">
-                      Allow Partial Import
-                    </label>
-                  </div>
-                </div>
-                <div class="mt-2 text-warning-emphasis d-none" id="partialModeWarning" style="font-size: 11px;">
-                  <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                  Partial mode enabled: Only valid rows will be imported. Invalid rows will be skipped and recorded in the summary report.
-                </div>
-              </div>
-
-              <!-- Preview Table -->
-              <div class="table-responsive border rounded mb-3" style="max-height: 400px; overflow-y: auto;">
-                <table class="holdings-table table-hover mb-0" id="csvPreviewTable">
-                  <thead class="sticky-top bg-body">
+              <div class="ss-table-wrap" role="region" tabindex="0" aria-labelledby="allTransactionsHeading">
+                <table class="holdings-table transaction-table">
+                  <thead>
                     <tr>
-                      <th style="width: 55px;">Row</th>
-                      <th>Date</th>
-                      <th>Ticker</th>
-                      <th>Type</th>
-                      <th>Quantity</th>
-                      <th>Price</th>
-                      <th>Total</th>
-                      <th>Status</th>
-                      <th>Validation / Errors</th>
+                      <th scope="col" class="ss-sort-th" id="thSortDate" title="Click to sort by date">Date <i class="bi bi-arrow-down-up" style="font-size: 10px;" aria-hidden="true"></i></th>
+                      <th scope="col">Company</th>
+                      <th scope="col">Type</th>
+                      <th scope="col" class="ss-sort-th" id="thSortQty" title="Click to sort by quantity">Quantity <i class="bi bi-arrow-down-up" style="font-size: 10px;" aria-hidden="true"></i></th>
+                      <th scope="col" class="ss-sort-th" id="thSortPrice" title="Click to sort by price">Price <i class="bi bi-arrow-down-up" style="font-size: 10px;" aria-hidden="true"></i></th>
+                      <th scope="col" class="ss-sort-th" id="thSortTotal" title="Click to sort by transaction value">Gross <i class="bi bi-arrow-down-up" style="font-size: 10px;" aria-hidden="true"></i></th>
+                      <th scope="col">Fee</th>
+                      <th scope="col">Net Amount</th>
+                      <th scope="col">Realized P/L</th>
+                      <th scope="col">Portfolio</th>
+                      <th scope="col">Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="csvPreviewTableBody">
+                  <tbody id="transactionTableBody">
+                    <tr>
+                      <td colspan="11" class="text-center py-4 text-muted">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        Loading transaction records…
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
 
-              <div class="d-flex align-items-center justify-content-between gap-2 pt-3 border-top">
-                <button type="button" class="secondary-button" id="backToUploadBtn">
-                  <i class="bi bi-arrow-left me-1"></i> Back to Upload
-                </button>
-                <button type="button" class="primary-button" id="confirmImportBtn">
-                  <i class="bi bi-check2-circle me-1"></i> Confirm &amp; Import
-                </button>
-              </div>
-            </div>
-
-            <!-- STEP 3: PROGRESS PANEL -->
-            <div class="csv-import-step-panel d-none text-center py-5" id="csvStep3Panel">
-              <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-              <h5 class="fw-semibold mb-1" id="progressStatusTitle">Executing Database Transaction...</h5>
-              <p class="text-muted mb-3" id="progressStatusSubtitle" style="font-size: 13px;">
-                Inserting transactions atomically and generating audit records.
-              </p>
-              <div class="progress mx-auto" style="max-width: 360px; height: 6px;">
-                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 100%"></div>
-              </div>
-            </div>
-
-            <!-- STEP 4: RESULT SUMMARY -->
-            <div class="csv-import-step-panel d-none" id="csvStep4Panel">
-              <div class="text-center py-4 border-bottom mb-4">
-                <div class="rounded-circle d-inline-flex p-3 bg-success-subtle text-success mb-3">
-                  <i class="bi bi-check-circle-fill" style="font-size: 40px;"></i>
+              <div class="pagination-row" id="txPaginationRow">
+                <span id="txPaginationSummary">Showing 0–0 of 0 transactions</span>
+                <div class="pagination-buttons" id="txPaginationButtons">
+                  <button type="button" disabled aria-label="Previous page"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                  <button type="button" class="current-page">1</button>
+                  <button type="button" disabled aria-label="Next page"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
                 </div>
-                <h4 class="fw-bold mb-1" id="resultHeaderTitle">Import Completed Successfully</h4>
-                <p class="text-muted mb-0" id="resultHeaderSubtitle" style="font-size: 13px;">
-                  All transactions have been saved and audited.
-                </p>
-              </div>
-
-              <div class="row g-3 mb-4" id="resultStatsRow">
-                <div class="col-md-3">
-                  <div class="p-3 rounded border text-center bg-body-tertiary">
-                    <small class="text-muted d-block mb-1">Portfolio</small>
-                    <strong class="fs-6" id="resultPortfolioName">-</strong>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="p-3 rounded border text-center bg-success-subtle border-success-subtle text-success">
-                    <small class="text-success-emphasis d-block mb-1">Imported</small>
-                    <strong class="fs-5" id="resultImportedCount">0</strong>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="p-3 rounded border text-center bg-body-tertiary">
-                    <small class="text-muted d-block mb-1">Skipped</small>
-                    <strong class="fs-5" id="resultSkippedCount">0</strong>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="p-3 rounded border text-center bg-primary-subtle border-primary-subtle text-primary">
-                    <small class="text-primary-emphasis d-block mb-1">Total Volume</small>
-                    <strong class="fs-5" id="resultTotalAmount">৳0.00</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Skipped rows table (if any) -->
-              <div class="mb-4 d-none" id="resultSkippedTableContainer">
-                <h6 class="fw-semibold text-danger mb-2" style="font-size: 13px;">
-                  <i class="bi bi-exclamation-triangle-fill me-1"></i> Skipped Rows Report
-                </h6>
-                <div class="table-responsive border rounded">
-                  <table class="holdings-table mb-0">
-                    <thead>
-                      <tr>
-                        <th>Row</th>
-                        <th>Field</th>
-                        <th>Problem</th>
-                        <th>Suggested Correction</th>
-                      </tr>
-                    </thead>
-                    <tbody id="resultSkippedTableBody"></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="d-flex align-items-center justify-content-center gap-3 pt-3">
-                <button type="button" class="secondary-button" id="importAnotherCsvBtn">
-                  <i class="bi bi-upload me-1"></i> Import Another File
-                </button>
-                <button type="button" class="primary-button" id="viewImportedTransactionsBtn">
-                  <i class="bi bi-receipt me-1"></i> View Transaction History
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <!-- =========================
-                     TRANSACTION FORM
-                ========================== -->
-
-          <section
-            class="dashboard-card transaction-form-card form-hidden"
-            id="transactionFormCard"
-          >
-            <div class="card-header">
-              <div>
-                <h2 id="transactionFormTitle">Add transaction</h2>
-
-                <p id="transactionFormSubtitle">Record a BUY or SELL transaction.</p>
-              </div>
-
-              <button
-                class="close-form-button"
-                id="closeTransactionForm"
-                title="Close form"
-              >
-                <i class="bi bi-x-lg"></i>
-              </button>
-            </div>
-
-            <form id="transactionForm">
-              <input type="hidden" id="transactionFormId" value="" />
-
-              <!-- Transaction type -->
-
-              <div class="transaction-type">
-                <label> Transaction type </label>
-
-                <div class="type-buttons" role="group" aria-label="Transaction type">
-                  <button
-                    type="button"
-                    class="type-button active"
-                    data-type="BUY"
-                    aria-pressed="true"
-                  >
-                    <i class="bi bi-arrow-down-left"></i>
-
-                    Buy
-                  </button>
-
-                  <button type="button" class="type-button" data-type="SELL" aria-pressed="false">
-                    <i class="bi bi-arrow-up-right"></i>
-
-                    Sell
-                  </button>
-                </div>
-
-                <input type="hidden" id="transactionType" value="BUY" />
-              </div>
-
-              <!-- Form fields -->
-
-              <div class="transaction-form-grid">
-                <!-- Portfolio -->
-
-                <div class="form-field">
-                  <label for="portfolio"> Portfolio </label>
-
-                  <select id="portfolio" required>
-                    <option value="">Select portfolio</option>
-                  </select>
-                </div>
-
-                <!-- Company -->
-
-                <div class="form-field">
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label for="company" class="mb-0"> Company </label>
-                    <a href="javascript:void(0)" onclick="window.openDseMarketModal({ targetSelectId: 'company' })" class="text-decoration-none fw-medium" style="font-size: 11px; color: var(--color-accent);"><i class="bi bi-bank me-1"></i>Add from DSE Market</a>
-                  </div>
-
-                  <select id="company" required>
-                    <option value="">Select company</option>
-                  </select>
-                </div>
-
-                <!-- LF-29: Canonical Asset Type, Currency & Multi-Currency Information Strip -->
-                <div id="txSecurityInfoCard" class="d-none" style="grid-column: 1 / -1; margin-top: -6px; margin-bottom: 4px;">
-                  <div class="p-2 px-3 rounded-2 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: var(--color-surface-hover, rgba(0,0,0,0.03)); border: 1px solid var(--color-border); font-size: 12px;">
-                    <div class="d-flex align-items-center gap-3">
-                      <div>
-                        <span class="text-muted me-1">Asset Type:</span>
-                        <span id="txAssetTypeBadge" class="badge bg-primary text-white px-2 py-1" style="font-size: 11px;">EQUITY</span>
-                      </div>
-                      <div>
-                        <span class="text-muted me-1">Currency:</span>
-                        <span id="txCurrencyBadge" class="badge bg-body-secondary text-body px-2 py-1" style="font-size: 11px; border: 1px solid var(--color-border);">BDT</span>
-                      </div>
-                    </div>
-                    <div id="txFxRateInfo" class="d-none align-items-center gap-3 text-muted">
-                      <div>
-                        <span>Exchange Rate:</span>
-                        <strong id="txFxRateVal" class="text-body ms-1">1 USD = 121.50 BDT</strong>
-                      </div>
-                      <div>
-                        <span>Base-Currency Value:</span>
-                        <strong id="txBaseCurrencyVal" class="text-primary ms-1">৳0.00</strong>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Quantity -->
-
-                <div class="form-field">
-                  <label for="quantity"> Quantity </label>
-
-                  <input
-                    type="number"
-                    id="quantity"
-                    min="1"
-                    step="1"
-                    placeholder="e.g. 100"
-                    required
-                  />
-                  <small id="availableSharesHint" class="text-muted d-none mt-1">Available to sell: <strong id="availableSharesVal" class="text-primary">0</strong> shares</small>
-                </div>
-
-                <!-- Price -->
-
-                <div class="form-field">
-                  <label for="price"> Price per share </label>
-
-                  <div class="input-with-prefix">
-                    <span id="txPricePrefix"> ৳ </span>
-
-                    <input
-                      type="number"
-                      id="price"
-                      min="0.01"
-                      step="0.01"
-                      placeholder="e.g. 120.00"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <!-- Transaction Fee (LF-27) -->
-                <div class="form-field">
-                  <label for="transactionFee">
-                    Fee / Commission
-                    <span>(optional)</span>
-                  </label>
-
-                  <div class="input-with-prefix">
-                    <span id="txFeePrefix"> ৳ </span>
-
-                    <input
-                      type="number"
-                      id="transactionFee"
-                      min="0"
-                      step="0.01"
-                      value="0.00"
-                      placeholder="e.g. 15.00"
-                    />
-                  </div>
-                  <small id="netCashImpactHint" class="text-muted d-block mt-1" style="font-size: 11px;">
-                    Net cash impact: <strong id="netCashImpactVal" class="text-primary">৳0.00</strong>
-                  </small>
-                </div>
-
-                <!-- Date -->
-
-                <div class="form-field">
-                  <label for="transactionDate"> Transaction date </label>
-
-                  <input type="date" id="transactionDate" required />
-                </div>
-
-                <!-- Notes -->
-
-                <div class="form-field">
-                  <label for="notes">
-                    Notes
-                    <span>(optional)</span>
-                  </label>
-
-                  <input type="text" id="notes" placeholder="Add a note" />
-                </div>
-              </div>
-
-              <!-- Form actions -->
-
-              <div class="form-actions">
-                <button
-                  type="button"
-                  class="secondary-button"
-                  id="cancelTransaction"
-                >
-                  Cancel
-                </button>
-
-                <button type="submit" class="primary-button">
-                  <i class="bi bi-check2"></i>
-
-                  Save transaction
-                </button>
-              </div>
-            </form>
-          </section>
-
-          <!-- =========================
-                     FILTER BAR
-                ========================== -->
-
-          <section class="dashboard-card transaction-list-card">
-            <div class="transaction-toolbar mb-3 pb-3 border-bottom">
-              <div>
-                <h2>All transactions</h2>
-                <p id="transactionCountSubtitle" class="mb-0 text-muted" style="font-size: 13px;">Loading transactions...</p>
-              </div>
-
-              <div class="d-flex align-items-center gap-2">
-                <button class="secondary-button" id="exportTransactions" type="button">
-                  <i class="bi bi-download"></i>
-                  Export
-                </button>
-              </div>
-            </div>
-
-            <!-- Advanced Filter & Search Panel -->
-            <div class="advanced-filter-panel p-3 rounded mb-3" style="background: var(--color-surface-soft, rgba(0,0,0,0.02)); border: 1px solid var(--color-border);">
-              <form id="txFilterForm" onsubmit="return false;">
-                <div class="row g-2 mb-2">
-                  <div class="col-6 col-md-3">
-                    <label for="transactionPortfolioFilter" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Portfolio</label>
-                    <select class="form-select form-select-sm filter-select w-100" id="transactionPortfolioFilter" aria-label="Filter transactions by portfolio">
-                      <option value="all">All portfolios</option>
-                    </select>
-                  </div>
-                  <div class="col-6 col-md-3">
-                    <label for="transactionCompanyFilter" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Company</label>
-                    <select class="form-select form-select-sm filter-select w-100" id="transactionCompanyFilter" aria-label="Filter transactions by company">
-                      <option value="all">All companies</option>
-                    </select>
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="transactionTypeFilter" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Type</label>
-                    <select class="form-select form-select-sm filter-select w-100" id="transactionTypeFilter" aria-label="Filter transactions by type">
-                      <option value="all">All types</option>
-                      <option value="BUY">Buy</option>
-                      <option value="SELL">Sell</option>
-                    </select>
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="txFilterDateFrom" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">From</label>
-                    <input type="date" class="form-control form-control-sm filter-select w-100" id="txFilterDateFrom" placeholder="Start Date" />
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="txFilterDateTo" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">To</label>
-                    <input type="date" class="form-control form-control-sm filter-select w-100" id="txFilterDateTo" placeholder="End Date" />
-                  </div>
-                </div>
-
-                <div class="row g-2 mb-3">
-                  <div class="col-6 col-md-2">
-                    <label for="txFilterMinPrice" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Min Price (৳)</label>
-                    <input type="number" step="0.01" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMinPrice" placeholder="0.00" />
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="txFilterMaxPrice" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Max Price (৳)</label>
-                    <input type="number" step="0.01" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMaxPrice" placeholder="Any" />
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="txFilterMinQty" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Min Qty</label>
-                    <input type="number" step="1" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMinQty" placeholder="0" />
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="txFilterMaxQty" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Max Qty</label>
-                    <input type="number" step="1" min="0" class="form-control form-control-sm filter-select w-100" id="txFilterMaxQty" placeholder="Any" />
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="txSortBy" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Sort By</label>
-                    <select class="form-select form-select-sm filter-select w-100" id="txSortBy">
-                      <option value="date">Date</option>
-                      <option value="quantity">Quantity</option>
-                      <option value="price">Price</option>
-                      <option value="value">Transaction Value</option>
-                    </select>
-                  </div>
-                  <div class="col-6 col-md-2">
-                    <label for="txSortDirection" class="form-label mb-1 text-muted" style="font-size: 11px; font-weight: 600; text-transform: uppercase;">Order</label>
-                    <select class="form-select form-select-sm filter-select w-100" id="txSortDirection">
-                      <option value="desc">Descending</option>
-                      <option value="asc">Ascending</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
-                  <div class="d-flex align-items-center gap-2">
-                    <label for="txPageSize" class="text-muted mb-0" style="font-size: 12px;">Per Page:</label>
-                    <select class="form-select form-select-sm filter-select" id="txPageSize" style="width: 75px;">
-                      <option value="10">10</option>
-                      <option value="25" selected>25</option>
-                      <option value="50">50</option>
-                      <option value="100">100</option>
-                    </select>
-                  </div>
-
-                  <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="secondary-button" id="txResetFiltersBtn" style="padding: 6px 14px; font-size: 12px;">
-                      <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
-                    </button>
-                    <button type="button" class="primary-button" id="txApplyFiltersBtn" style="padding: 6px 16px; font-size: 12px;">
-                      <i class="bi bi-funnel me-1"></i> Apply Filters
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-
-            <!-- Transaction table -->
-
-            <div class="table-responsive">
-              <table class="holdings-table transaction-table">
-                <thead>
-                  <tr>
-                    <th style="cursor: pointer;" id="thSortDate" title="Click to sort by date">Date <i class="bi bi-arrow-down-up" style="font-size: 10px;"></i></th>
-                    <th>Company</th>
-                    <th>Type</th>
-                    <th style="cursor: pointer;" id="thSortQty" title="Click to sort by quantity">Quantity <i class="bi bi-arrow-down-up" style="font-size: 10px;"></i></th>
-                    <th style="cursor: pointer;" id="thSortPrice" title="Click to sort by price">Price <i class="bi bi-arrow-down-up" style="font-size: 10px;"></i></th>
-                    <th style="cursor: pointer;" id="thSortTotal" title="Click to sort by transaction value">Gross <i class="bi bi-arrow-down-up" style="font-size: 10px;"></i></th>
-                    <th>Fee</th>
-                    <th>Net Amount</th>
-                    <th>Realized P/L</th>
-                    <th>Portfolio</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody id="transactionTableBody">
-                  <tr>
-                    <td colspan="11" class="text-center py-4 text-muted">
-                      <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-                      Loading transaction records...
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Pagination -->
-
-            <div class="pagination-row" id="txPaginationRow">
-              <span id="txPaginationSummary"> Showing 0–0 of 0 transactions </span>
-
-              <div class="pagination-buttons" id="txPaginationButtons">
-                <button type="button" disabled>
-                  <i class="bi bi-chevron-left"></i>
-                </button>
-                <button type="button" class="current-page">1</button>
-                <button type="button" disabled>
-                  <i class="bi bi-chevron-right"></i>
-                </button>
               </div>
             </div>
           </section>
@@ -1075,12 +603,8 @@
       </main>
     </div>
 
-    <!-- Bootstrap JS -->
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- ShareSync JS -->
-
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=sga2"></script>
+    <script src="js/shell.js?v=sga2"></script>
   </body>
 </html>

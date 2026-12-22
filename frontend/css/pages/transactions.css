@@ -1,0 +1,266 @@
+/* ShareSync Page Styles — Transactions & CSV Import Wizard (transactions.html) */
+
+/* Segmented BUY/SELL control */
+.transaction-type {
+  margin-bottom: var(--ss-space-4);
+}
+
+.transaction-type > label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ss-ink);
+  margin-bottom: 6px;
+}
+
+.type-buttons {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ss-surface-muted);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+}
+
+.type-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ss-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ss-dur-btn) var(--ss-ease), color var(--ss-dur-btn) var(--ss-ease);
+}
+
+.type-button:hover {
+  color: var(--ss-ink);
+}
+
+.type-button.active[data-type="BUY"] {
+  background: var(--ss-surface);
+  color: var(--ss-profit);
+  box-shadow: var(--ss-shadow-xs);
+}
+
+.type-button.active[data-type="SELL"] {
+  background: var(--ss-surface);
+  color: var(--ss-loss);
+  box-shadow: var(--ss-shadow-xs);
+}
+
+/* Manual transaction form grid */
+.transaction-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ss-space-4);
+}
+
+/* 4-Step CSV Import Wizard */
+.csv-import-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-2);
+  padding: var(--ss-space-3) var(--ss-space-4);
+  background: var(--ss-surface-muted);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+  overflow-x: auto;
+}
+
+.stepper-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--ss-text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.stepper-step .step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border-strong);
+  color: var(--ss-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper-step.active {
+  color: var(--ss-ink);
+  font-weight: 600;
+}
+
+.stepper-step.active .step-num {
+  background: var(--ss-primary);
+  border-color: var(--ss-primary);
+  color: var(--ss-on-primary);
+}
+
+.stepper-step.completed .step-num {
+  background: var(--ss-profit);
+  border-color: var(--ss-profit);
+  color: #FFFFFF;
+}
+
+.stepper-line {
+  flex: 1;
+  min-width: 18px;
+  height: 1px;
+  background: var(--ss-border-strong);
+}
+
+.stepper-line.completed {
+  background: var(--ss-profit);
+}
+
+.csv-dropzone {
+  border: 2px dashed var(--ss-border-strong);
+  border-radius: var(--ss-radius-md);
+  background: var(--ss-surface-muted);
+  padding: var(--ss-space-6) var(--ss-space-4);
+  cursor: pointer;
+  transition: border-color var(--ss-dur-hover) var(--ss-ease), background-color var(--ss-dur-hover) var(--ss-ease);
+}
+
+.csv-dropzone:hover,
+.csv-dropzone.dragover {
+  border-color: var(--ss-primary);
+  background: var(--ss-primary-tint);
+}
+
+.csv-summary-box {
+  padding: var(--ss-space-3) var(--ss-space-4);
+  border-radius: var(--ss-radius-sm);
+  border: 1px solid var(--ss-border);
+  background: var(--ss-surface-muted);
+}
+
+.csv-summary-box.is-valid {
+  background: var(--ss-profit-tint);
+  border-color: rgba(13, 122, 102, 0.25);
+  color: var(--ss-profit);
+}
+
+.csv-summary-box.is-invalid {
+  background: var(--ss-loss-tint);
+  border-color: rgba(165, 62, 83, 0.25);
+  color: var(--ss-loss);
+}
+
+.csv-summary-box.is-brand {
+  background: var(--ss-primary-tint);
+  border-color: rgba(8, 127, 128, 0.25);
+  color: var(--ss-primary);
+}
+
+/* Filter panel */
+.advanced-filter-panel {
+  background: var(--ss-surface-muted);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+  padding: var(--ss-space-4);
+  margin-bottom: var(--ss-space-4);
+}
+
+.filter-select {
+  font-size: 12.5px;
+  border-color: var(--ss-border-strong);
+  background-color: var(--ss-surface);
+  color: var(--ss-ink);
+  border-radius: var(--ss-radius-sm);
+}
+
+.filter-select:focus {
+  border-color: var(--ss-primary);
+  box-shadow: 0 0 0 3px var(--ss-focus-ring);
+}
+
+.ss-sort-th {
+  cursor: pointer;
+  user-select: none;
+}
+
+.ss-sort-th:hover {
+  color: var(--ss-ink);
+}
+
+/* Pagination */
+.pagination-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ss-space-3);
+  padding-top: var(--ss-space-4);
+  margin-top: var(--ss-space-2);
+  border-top: 1px solid var(--ss-border);
+  font-size: 12.5px;
+  color: var(--ss-text-secondary);
+  flex-wrap: wrap;
+}
+
+.pagination-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pagination-buttons button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+  background: var(--ss-surface);
+  color: var(--ss-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--ss-dur-btn) var(--ss-ease), border-color var(--ss-dur-btn) var(--ss-ease);
+}
+
+.pagination-buttons button:hover:not(:disabled) {
+  background: var(--ss-surface-muted);
+  border-color: var(--ss-border-strong);
+}
+
+.pagination-buttons button.current-page {
+  background: var(--ss-primary);
+  border-color: var(--ss-primary);
+  color: var(--ss-on-primary);
+}
+
+.pagination-buttons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 991.98px) {
+  .transaction-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .transaction-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pagination-row {
+    justify-content: center;
+  }
+}

@@ -248,4 +248,73 @@ public class CompanyDetailTests
         Assert.False(resultA.Data.IsInWatchlist);
         Assert.Null(resultA.Data.WatchlistName);
     }
+
+    [Fact]
+    public async Task GetCompanyDetailAsync_MultiPortfolioHolding_PopulatesPerPortfolioAverageBuyPriceAndAverageCost()
+    {
+        using var context = CreateInMemoryDbContext();
+        int userId = 42;
+
+        var sector = new Sector { SectorId = 10, SectorName = "Telecommunication" };
+        var company = new Company
+        {
+            CompanyId = 1,
+            SectorId = 10,
+            Sector = sector,
+            TickerSymbol = "GP",
+            CompanyName = "Grameenphone Ltd.",
+            CurrentPrice = 300.00m
+        };
+        var portfolioA = new Portfolio { PortfolioId = 101, UserId = userId, PortfolioName = "Core Equity" };
+        var portfolioB = new Portfolio { PortfolioId = 102, UserId = userId, PortfolioName = "Dividend Growth" };
+
+        var txA = new Transaction
+        {
+            TransactionId = 1,
+            PortfolioId = 101,
+            CompanyId = 1,
+            TransactionType = "BUY",
+            Quantity = 650,
+            PricePerShare = 220.00m,
+            TransactionDate = DateTime.UtcNow.AddDays(-60),
+            Company = company,
+            Portfolio = portfolioA
+        };
+        var txB = new Transaction
+        {
+            TransactionId = 2,
+            PortfolioId = 102,
+            CompanyId = 1,
+            TransactionType = "BUY",
+            Quantity = 500,
+            PricePerShare = 250.82m,
+            TransactionDate = DateTime.UtcNow.AddDays(-30),
+            Company = company,
+            Portfolio = portfolioB
+        };
+
+        context.Sectors.Add(sector);
+        context.Companies.Add(company);
+        context.Portfolios.AddRange(portfolioA, portfolioB);
+        context.Transactions.AddRange(txA, txB);
+        await context.SaveChangesAsync();
+
+        var service = new CompanyService(context);
+        var result = await service.GetCompanyDetailAsync(1, userId);
+
+        Assert.NotNull(result.Data);
+        Assert.NotNull(result.Data.UserHolding);
+        Assert.Equal(1150m, result.Data.UserHolding.Shares);
+        Assert.Equal(2, result.Data.UserHolding.PortfolioBreakdown.Count);
+
+        var coreBreakdown = Assert.Single(result.Data.UserHolding.PortfolioBreakdown, b => b.PortfolioId == 101);
+        Assert.Equal(650m, coreBreakdown.Shares);
+        Assert.Equal(220.00m, coreBreakdown.AverageBuyPrice);
+        Assert.Equal(coreBreakdown.AverageBuyPrice, coreBreakdown.AverageCost);
+
+        var divBreakdown = Assert.Single(result.Data.UserHolding.PortfolioBreakdown, b => b.PortfolioId == 102);
+        Assert.Equal(500m, divBreakdown.Shares);
+        Assert.Equal(250.82m, divBreakdown.AverageBuyPrice);
+        Assert.Equal(divBreakdown.AverageBuyPrice, divBreakdown.AverageCost);
+    }
 }

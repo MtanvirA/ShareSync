@@ -7074,7 +7074,7 @@ function renderCompanyUserPosition(d) {
           <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 bg-transparent">
             <div>
               <span class="fw-semibold text-body">${escapeHtml(b.portfolioName)}</span>
-              <small class="text-muted d-block">${b.shares.toLocaleString()} shares @ ${formatBDT(b.averageCost)}</small>
+              <small class="text-muted d-block">${b.shares.toLocaleString()} shares @ ${formatBDT(b.averageBuyPrice ?? b.averageCost)}</small>
             </div>
             <div class="text-end">
               <span class="fw-semibold text-body">${formatBDT(b.marketValue)}</span>

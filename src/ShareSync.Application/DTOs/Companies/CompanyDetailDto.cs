@@ -57,6 +57,7 @@ public class CompanyPortfolioBreakdownDto
     public string PortfolioName { get; set; } = string.Empty;
     public decimal Shares { get; set; }
     public decimal AverageBuyPrice { get; set; }
+    public decimal AverageCost => AverageBuyPrice;
     public decimal MarketValue { get; set; }
     public decimal UnrealizedProfitLoss { get; set; }
     public decimal ReturnPercentage { get; set; }

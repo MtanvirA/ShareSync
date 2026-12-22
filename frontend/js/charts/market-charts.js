@@ -80,6 +80,44 @@
     };
   }
 
+  function createPriceAxisFormatter(values) {
+    const fmt = root.formatters;
+    const nums = (values || []).map(Number).filter(v => Number.isFinite(v) && v > 0);
+    if (nums.length === 0) {
+      return val => fmt.formatCompactBDT(val);
+    }
+    const min = Math.min.apply(null, nums);
+    const max = Math.max.apply(null, nums);
+    const span = max - min;
+
+    if (max >= 100000) {
+      return val => fmt.formatCompactBDT(val);
+    }
+    if (max >= 10000 && span >= 500) {
+      const kDecimals = span < 2000 ? 2 : 1;
+      return val => {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return "";
+        return `৳${(n / 1000).toFixed(kDecimals)}k`;
+      };
+    }
+
+    const decimals = span < 10 ? 2 : span < 50 ? 1 : 0;
+    return val => {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return "";
+      const sign = n < 0 ? "-" : "";
+      return (
+        sign +
+        "৳" +
+        Math.abs(n).toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        })
+      );
+    };
+  }
+
   function buildCandlestickOption(t, history, period, showVolume, reduceMotion) {
     const fmt = root.formatters;
     const dates = history.map(h => fmt.formatShortDate(h.recordedAt, period));
@@ -90,6 +128,11 @@
       Number(h.lowPrice),
       Number(h.highPrice)
     ]);
+    const priceBounds = [];
+    for (let i = 0; i < ohlc.length; i++) {
+      priceBounds.push(ohlc[i][2], ohlc[i][3]);
+    }
+    const priceAxisFormatter = createPriceAxisFormatter(priceBounds);
     // Keep missing volume as null (gap) and distinguish genuine 0 volume.
     const volumes = history.map((h, i) => {
       const v = parseVolume(h);
@@ -108,10 +151,10 @@
     const enableZoom = history.length > 50;
     const grids = showVolume
       ? [
-          { left: 56, right: 16, top: 14, height: "62%" },
-          { left: 56, right: 16, top: "74%", height: enableZoom ? "14%" : "18%" }
+          { left: 64, right: 16, top: 14, height: "62%" },
+          { left: 64, right: 16, top: "74%", height: enableZoom ? "14%" : "18%" }
         ]
-      : [{ left: 56, right: 16, top: 14, bottom: enableZoom ? 44 : 26 }];
+      : [{ left: 64, right: 16, top: 14, bottom: enableZoom ? 44 : 26 }];
 
     const xAxes = showVolume
       ? [
@@ -171,7 +214,7 @@
               color: t.textMuted,
               fontFamily: t.fontFamily,
               fontSize: 11,
-              formatter: val => fmt.formatCompactBDT(val)
+              formatter: priceAxisFormatter
             }
           },
           {
@@ -200,7 +243,7 @@
               color: t.textMuted,
               fontFamily: t.fontFamily,
               fontSize: 11,
-              formatter: val => fmt.formatCompactBDT(val)
+              formatter: priceAxisFormatter
             }
           }
         ];
@@ -291,11 +334,12 @@
     const fmt = root.formatters;
     const dates = history.map(h => fmt.formatShortDate(h.recordedAt, period));
     const prices = history.map(h => parsePositiveFinite(h.price));
+    const priceAxisFormatter = createPriceAxisFormatter(prices);
 
     return {
       animation: !reduceMotion,
       animationDuration: reduceMotion ? 0 : 260,
-      grid: { left: 56, right: 16, top: 18, bottom: 28 },
+      grid: { left: 64, right: 16, top: 18, bottom: 28 },
       tooltip: root.theme.getBaseTooltip(t, {
         trigger: "axis",
         axisPointer: { type: "line", lineStyle: { color: t.steel, type: "dashed" } },
@@ -330,7 +374,7 @@
           color: t.textMuted,
           fontFamily: t.fontFamily,
           fontSize: 11,
-          formatter: val => fmt.formatCompactBDT(val)
+          formatter: priceAxisFormatter
         }
       },
       series: [
@@ -404,6 +448,7 @@
     analyzeOhlc,
     analyzeVolume,
     parseVolume,
+    createPriceAxisFormatter,
     buildCandlestickOption,
     buildCloseLineOption
   };

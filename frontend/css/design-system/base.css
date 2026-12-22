@@ -1,0 +1,79 @@
+/* ShareSync Design System — Base & Accessibility Defaults */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  accent-color: var(--ss-forest);
+  scrollbar-color: var(--ss-scrollbar-thumb) var(--ss-scrollbar-track);
+  overflow-x: clip;
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ss-scrollbar-thumb);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--ss-scrollbar-track);
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--ss-canvas);
+  color: var(--ss-ink);
+  overflow-x: clip;
+}
+
+a {
+  color: var(--ss-forest);
+}
+
+a:hover {
+  color: var(--ss-forest-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ss-forest);
+  outline-offset: 2px;
+}
+
+/* Role-based admin nav hidden by default until init sets html.is-admin-user */
+.admin-only-nav {
+  display: none !important;
+}
+
+html.is-admin-user .admin-only-nav {
+  display: flex !important;
+}
+
+html.is-admin-user li.admin-only-nav {
+  display: list-item !important;
+}
+
+/* Skip link for keyboard users */
+.ss-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 2000;
+  padding: 8px 14px;
+  background: var(--ss-forest);
+  color: var(--ss-on-forest);
+  border-radius: var(--ss-radius-sm);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.ss-skip-link:focus {
+  top: 12px;
+  color: var(--ss-on-forest);
+}

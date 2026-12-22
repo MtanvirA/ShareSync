@@ -1,0 +1,112 @@
+/* ShareSync Design System — Charts & Allocation Visuals */
+
+.ss-chart-area {
+  position: relative;
+  height: 272px;
+  width: 100%;
+}
+
+.price-history-chart-wrapper {
+  min-height: 280px;
+  background: var(--ss-surface);
+  border-radius: var(--ss-radius-sm);
+}
+
+.price-stat-item {
+  padding: 6px 10px;
+  background: var(--ss-surface-muted);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+}
+
+.price-stat-item strong {
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+/* Sector Allocation Donut */
+.allocation-visual {
+  display: flex;
+  justify-content: center;
+  padding: var(--ss-space-3) 0 var(--ss-space-4);
+}
+
+.donut {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: var(--ss-border);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-center {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.donut-center strong {
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ss-ink);
+}
+
+.donut-center span {
+  font-size: 11px;
+  color: var(--ss-text-muted);
+  margin-top: 2px;
+}
+
+.allocation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.allocation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ss-space-3);
+  font-size: 12.5px;
+  padding: 2px 0;
+}
+
+.allocation-company {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ss-text-secondary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allocation-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.allocation-row strong {
+  font-family: var(--ss-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ss-ink);
+}

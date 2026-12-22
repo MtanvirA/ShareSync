@@ -1,0 +1,31 @@
+/* ShareSync Design System — Restrained Motion System */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ss-page-enter {
+    animation: ssPageFadeIn var(--ss-dur-page) var(--ss-ease) both;
+  }
+
+  @keyframes ssPageFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Reduced motion: keep color/opacity cues instantaneous and disable spatial motion */
+@media (prefers-reduced-motion: reduce) {
+  .ss-sidebar,
+  .ss-main-column,
+  .ss-sidebar-backdrop,
+  .header-dropdown,
+  .ss-btn,
+  .primary-button,
+  .secondary-button {
+    transition-duration: 0ms;
+  }
+}

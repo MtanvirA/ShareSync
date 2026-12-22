@@ -1,0 +1,27 @@
+/* ShareSync Design System — Semantic & Utility Helpers */
+
+.positive-text {
+  color: var(--ss-profit) !important;
+}
+
+.negative-text {
+  color: var(--ss-loss) !important;
+}
+
+.warning-text {
+  color: var(--ss-warning) !important;
+}
+
+.text-muted {
+  color: var(--ss-text-muted) !important;
+}
+
+.text-body {
+  color: var(--ss-ink) !important;
+}
+
+.ss-divider {
+  border: 0;
+  border-top: 1px solid var(--ss-border);
+  margin: 0;
+}

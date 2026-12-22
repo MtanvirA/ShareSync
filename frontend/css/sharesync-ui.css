@@ -1,0 +1,12 @@
+/* ShareSync SaaS Design System — Single Entry Point (Stage 1) */
+@import url("./design-system/tokens.css");
+@import url("./design-system/typography.css");
+@import url("./design-system/base.css");
+@import url("./design-system/layout.css");
+@import url("./design-system/navigation.css");
+@import url("./design-system/components.css");
+@import url("./design-system/forms.css");
+@import url("./design-system/tables.css");
+@import url("./design-system/charts.css");
+@import url("./design-system/motion.css");
+@import url("./design-system/utilities.css");

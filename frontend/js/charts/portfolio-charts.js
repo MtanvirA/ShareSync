@@ -1,8 +1,14 @@
-/* ShareSync Portfolio Charts — Prototype 1: Allocation Treemap + Sorted Horizontal Bar fallback */
+/* ShareSync Portfolio Charts — Allocation Treemap + Sorted Horizontal Bar fallback */
 (function (global) {
   "use strict";
 
   const root = (global.ShareSyncCharts = global.ShareSyncCharts || {});
+
+  function parsePositiveFinite(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const num = Number(value);
+    return Number.isFinite(num) && num > 0 ? num : null;
+  }
 
   function renderEmptyState(containerEl, message) {
     root.lifecycle.disposeChart(containerEl);
@@ -11,11 +17,12 @@
     )}</div>`;
   }
 
-  function buildTreemapOption(t, items, reduceMotion) {
+  function buildTreemapOption(t, items, sizingMetric, reduceMotion) {
     const fmt = root.formatters;
+    // Enforce one consistent sizing metric across the entire treemap dataset.
     const data = items.map((item, idx) => ({
       name: item.name,
-      value: item.marketValue > 0 ? item.marketValue : item.pct,
+      value: sizingMetric === "marketValue" ? item.marketValue : item.pct,
       allocationPct: item.pct,
       marketValue: item.marketValue,
       holdingsCount: item.holdingsCount,
@@ -38,7 +45,7 @@
             `<div style="font-weight:600;margin-bottom:4px;">${fmt.escapeHtml(d.name)}</div>`,
             `<div>Weight: <strong>${fmt.formatPercent(d.allocationPct, false)}</strong></div>`
           ];
-          if (Number(d.marketValue) > 0) {
+          if (d.marketValue !== null && d.marketValue > 0) {
             lines.push(`<div>Market Value: <strong>${fmt.formatBDT(d.marketValue)}</strong></div>`);
           }
           if (Number(d.holdingsCount) > 0) {
@@ -113,7 +120,7 @@
             `<div style="font-weight:600;margin-bottom:4px;">${fmt.escapeHtml(item.name)}</div>`,
             `<div>Weight: <strong>${fmt.formatPercent(item.pct, false)}</strong></div>`
           ];
-          if (item.marketValue > 0) {
+          if (item.marketValue !== null && item.marketValue > 0) {
             lines.push(`<div>Market Value: <strong>${fmt.formatBDT(item.marketValue)}</strong></div>`);
           }
           if (item.holdingsCount > 0) {
@@ -168,30 +175,47 @@
     };
   }
 
+  function normalizeAllocationItems(sectors) {
+    return (sectors || [])
+      .map(s => {
+        const rawMv = s && (s.marketValue !== undefined ? s.marketValue : s.currentMarketValue);
+        const mv = parsePositiveFinite(rawMv);
+        const pct = Number(s && s.allocationPercentage);
+        return {
+          name: (s && s.sectorName) || "Unassigned",
+          pct: Number.isFinite(pct) && pct > 0 ? pct : 0,
+          marketValue: mv,
+          holdingsCount: Number((s && s.holdingsCount) || 0)
+        };
+      })
+      .filter(i => i.pct > 0 || i.marketValue !== null)
+      .sort((a, b) => b.pct - a.pct || (b.marketValue || 0) - (a.marketValue || 0));
+  }
+
+  function selectSizingMetric(items) {
+    if (items.length > 0 && items.every(i => i.marketValue !== null && i.marketValue > 0)) {
+      return "marketValue";
+    }
+    return "allocationPercentage";
+  }
+
   function renderPortfolioAllocation(containerEl, sectors, options) {
-    if (!containerEl) return { mode: "none" };
+    if (!containerEl) return { mode: "none", sizingMetric: null, count: 0 };
     if (!Array.isArray(sectors) || sectors.length === 0) {
       renderEmptyState(containerEl, "No sector allocations yet.");
-      return { mode: "empty" };
+      return { mode: "empty", sizingMetric: null, count: 0 };
     }
 
     const opts = options || {};
     const requestedMode = opts.mode || "auto";
-    const items = sectors
-      .map(s => ({
-        name: s.sectorName || "Unassigned",
-        pct: Number(s.allocationPercentage || 0),
-        marketValue: Number(s.marketValue || s.currentMarketValue || 0),
-        holdingsCount: Number(s.holdingsCount || 0)
-      }))
-      .filter(i => i.pct > 0 || i.marketValue > 0)
-      .sort((a, b) => b.pct - a.pct);
+    const items = normalizeAllocationItems(sectors);
 
     if (items.length === 0) {
       renderEmptyState(containerEl, "No active sector allocations yet.");
-      return { mode: "empty" };
+      return { mode: "empty", sizingMetric: null, count: 0 };
     }
 
+    const sizingMetric = selectSizingMetric(items);
     const width = containerEl.clientWidth || 360;
     const useBars =
       requestedMode === "bars" ||
@@ -199,7 +223,6 @@
     const effectiveMode = useBars ? "bars" : "treemap";
     const reduceMotion = root.theme.prefersReducedMotion();
 
-    // Clear any empty-state placeholder before mounting
     if (containerEl.querySelector(".ss-chart-empty")) {
       containerEl.innerHTML = "";
     }
@@ -209,14 +232,18 @@
       t =>
         effectiveMode === "bars"
           ? buildHorizontalBarOption(t, items, reduceMotion)
-          : buildTreemapOption(t, items, reduceMotion),
+          : buildTreemapOption(t, items, sizingMetric, reduceMotion),
       { key: containerEl.id || containerEl, renderer: "svg" }
     );
 
-    return { mode: effectiveMode, count: items.length };
+    return { mode: effectiveMode, sizingMetric, count: items.length };
   }
 
   root.portfolio = {
-    renderPortfolioAllocation
+    renderPortfolioAllocation,
+    normalizeAllocationItems,
+    selectSizingMetric,
+    buildTreemapOption,
+    buildHorizontalBarOption
   };
 })(window);

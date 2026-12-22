@@ -199,8 +199,9 @@ ECharts supports the chart families required by this product, including candlest
 - Existing Chart.js functionality must remain available during migration.
 - Build a shared ECharts wrapper/helper with standardized theme, currency/number formatters, tooltip, axis, grid and empty-state conventions.
 - Prototype at least:
-  1. A portfolio allocation treemap (with sorted bar fallback).
-  2. A company OHLC candlestick chart (only if the current API/data source supplies valid OHLC; otherwise prototype the close-price line and document the gap).
+  1. **Implemented (Dashboard):** Portfolio allocation treemap with sorted bar fallback and single-metric sizing consistency (`marketValue` for all rows when complete, otherwise `allocationPercentage` for all rows).
+  2. **Implemented (Company Profile):** Company OHLC candlestick + aligned volume pane requiring 100% valid OHLC (`high >= max(open, close)`, `low <= min(open, close)`, `high >= low`); missing volume preserved as `null` gaps distinct from genuine `0`; incomplete OHLC falls back to a close-price line with an explicit metadata badge.
+- Future recommendations (Stage 3/4, not yet implemented): P/L contribution diverging bars, holdings sparklines, cash-flow waterfall, calendar heatmap, drawdown chart, return distribution histogram/box plot, and risk/return scatter.
 - Compare bundle size, render time, resize behavior, interaction, accessibility and dark-theme legibility.
 - Approve ECharts for broader use only after the prototypes pass browser verification.
 - If ECharts adds unjustified complexity or fails the acceptance criteria, retain Chart.js and implement only the necessary chart types with a documented decision.

@@ -52,16 +52,20 @@ Most charts should use one primary series plus a secondary neutral series. Reser
 
 Chart surface is transparent or the surrounding neutral surface. Gridlines are sparse and subtle. Axes are only as visible as needed to understand scale. Use direct labels where practical. No gradient areas, glow, 3D, neon, excessive animation or ornamental borders.
 
-## 4. Apache ECharts adoption gate (Prototype Results)
+## 4. Apache ECharts adoption gate (Prototype Results & Data-Integrity Rules)
 
 Apache ECharts 6.1.0 (`echarts@6.1.0`, Apache License 2.0) is self-hosted without a bundler at `frontend/assets/vendor/echarts/echarts.min.js` (`1,121,883` bytes raw; `LICENSE` and `NOTICE` included).
 
 Shared reusable wrapper modules under `frontend/js/charts/`:
 - `echarts-theme.js` — Graphite & Atlantic light/dark semantic palettes & muted non-rainbow allocation ladder.
-- `chart-formatters.js` — BDT (`৳`), compact lakh/crore, percentage, volume, and date formatters.
-- `chart-lifecycle.js` — Duplicate-instance prevention, `ResizeObserver` throttling, theme-sync mutation observer, `prefers-reduced-motion`, and disposal.
-- `portfolio-charts.js` — **Prototype 1:** Portfolio Allocation **Treemap** (SVG renderer) with automatic and user-toggleable **Sorted Horizontal Bar** fallback.
-- `market-charts.js` — **Prototype 2:** Company **OHLC Candlestick + Volume** pane (Canvas renderer) using genuine MySQL `company_price_history` records (`84,561 / 84,561` rows contain full OHLC; `81,858` rows contain volume), with honest close-price line fallback when OHLC is absent.
+- `chart-formatters.js` — BDT (`৳`), compact lakh/crore, percentage, volume (`null` → `"Not recorded"`, genuine `0` → `"0"`), and date formatters.
+- `chart-lifecycle.js` — Duplicate-instance prevention, `requestAnimationFrame`-throttled `ResizeObserver`, automatic disposal of detached containers during theme refreshes, `sharesync:themechange` + `data-theme` `MutationObserver`, `prefers-reduced-motion`, and `beforeunload` cleanup.
+- `portfolio-charts.js` — **Implemented (Dashboard):** Portfolio Allocation **Treemap** (SVG renderer) with automatic and user-toggleable **Sorted Horizontal Bar** fallback. Enforces a single consistent sizing metric across the entire dataset (`marketValue` only when every category has a valid positive value; otherwise `allocationPercentage` for all categories).
+- `market-charts.js` — **Implemented (Company Profile):** Company **OHLC Candlestick + Volume** pane (Canvas renderer) using genuine MySQL `company_price_history` records (`84,561 / 84,561` rows contain full OHLC; `81,858` rows contain volume).
+  - **Strict OHLC validation:** Candlestick mode requires **100%** of rows in the requested period to have finite positive `openPrice`, `highPrice`, `lowPrice`, `price` satisfying `high >= max(open, close)`, `low <= min(open, close)`, and `high >= low`. No synthetic OHLC values are generated. Incomplete series fall back to a genuine close-price line (`connectNulls: false`) with an explicit `#companyChartMeta` notice (`Close Price Only (OHLC incomplete: X/Y)`).
+  - **Volume integrity:** Missing volume stays `null` (rendered as a gap, never converted to `0`); genuine `0` volume remains distinct and displays `"0"`. The volume pane is enabled only when non-zero volume exists and coverage is `>= 50%`.
+
+Future Stage 3/4 chart recommendations (not yet implemented): diverging P/L contribution bars, inline holdings sparklines, cash-flow waterfall, calendar heatmap, underwater drawdown chart, return histogram/box plot, and risk/return scatter.
 
 Official resources:
 - https://github.com/apache/echarts/releases/tag/6.1.0

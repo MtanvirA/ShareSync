@@ -138,15 +138,13 @@ Specific requirements:
 
 ## 6. Page Migration Stages
 
-### Stage 2: Core investing and market research
-- Portfolio
-- Transactions
-- Watchlist
-- Company Profile
+### Stage 2: Core investing and market research — Completed & Accepted
+- `portfolio.html`
+- `transactions.html`
+- `watchlist.html`
+- `company.html`
 
-Before completing this stage, align its graph and chart language with the approved Graphite & Atlantic visual system and the chart prototype decision.
-
-Preserve all existing forms, filters, sorting, pagination, CSV import, price history, transaction behavior, and API contracts.
+All four pages are migrated onto the Graphite & Atlantic design system (`css/sharesync-ui.css` + dedicated page stylesheets), horizontal navigation, self-hosted Google Sans, and hardened ECharts 6.1.0 visualization modules (strict 100% OHLC validation, null-vs-zero volume integrity, and single-metric treemap sizing). All existing forms, filters, sorting, pagination, CSV import, price history, transaction behavior, and API contracts are preserved.
 
 ### Stage 3: Analytics workspace
 - Analytics

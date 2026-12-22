@@ -7298,12 +7298,19 @@ function renderCompanyPriceChartCanvas(history, period, isUp) {
 
     const result = window.ShareSyncCharts.market.renderCompanyMarketChart(echartsContainer, history, period);
     if (metaBadge) {
-      const modeLabel =
-        result.mode === "candlestick-volume"
-          ? "OHLC + Volume"
-          : result.mode === "candlestick"
-            ? "OHLC"
-            : "Close Price Only";
+      let modeLabel;
+      if (result.mode === "candlestick-volume") {
+        const missingVol = result.totalCount - result.volumePresentCount;
+        modeLabel = missingVol > 0
+          ? `OHLC + Volume (partial: ${result.volumePresentCount}/${result.totalCount})`
+          : "OHLC + Volume";
+      } else if (result.mode === "candlestick") {
+        modeLabel = "OHLC (Volume unavailable)";
+      } else if (result.mode === "line-incomplete-ohlc") {
+        modeLabel = `Close Price Only (OHLC incomplete: ${result.ohlcValidCount}/${result.totalCount})`;
+      } else {
+        modeLabel = "Close Price Only";
+      }
       const latestText = result.lastRecordedAt
         ? ` · Latest: ${window.ShareSyncCharts.formatters.formatFullDate(result.lastRecordedAt)}`
         : "";

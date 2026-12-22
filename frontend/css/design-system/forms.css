@@ -180,3 +180,186 @@
   border-top: 1px solid var(--ss-border);
   flex-wrap: wrap;
 }
+
+/* Custom Select Dropdown Component (used by app.js enhanced selects) */
+.ss-select-container {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  min-width: 160px;
+}
+
+.ss-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius-sm);
+  background-color: var(--ss-surface);
+  color: var(--ss-ink);
+  font-family: var(--ss-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--ss-dur-hover) var(--ss-ease), background-color var(--ss-dur-hover) var(--ss-ease), box-shadow var(--ss-dur-hover) var(--ss-ease);
+}
+
+.ss-select-container.ss-select-sm .ss-select-trigger {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.ss-select-trigger:hover {
+  border-color: var(--ss-border-strong);
+  background-color: var(--ss-surface-muted);
+}
+
+.ss-select-trigger:focus-visible,
+.ss-select-container.is-open .ss-select-trigger {
+  border-color: var(--ss-primary);
+  box-shadow: 0 0 0 3px var(--ss-focus-ring);
+  outline: none;
+}
+
+.ss-select-container.is-disabled .ss-select-trigger {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ss-select-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.ss-select-arrow {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ss-text-secondary);
+  transition: transform var(--ss-dur-dropdown) var(--ss-ease), color var(--ss-dur-dropdown) var(--ss-ease);
+}
+
+.ss-select-container.is-open .ss-select-arrow {
+  transform: rotate(180deg);
+  color: var(--ss-primary);
+}
+
+.ss-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  min-width: 190px;
+  max-width: 440px;
+  max-height: 280px;
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+  box-shadow: var(--ss-shadow-md);
+  padding: 4px;
+  z-index: 1060;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top center;
+  transition: opacity var(--ss-dur-dropdown) var(--ss-ease), transform var(--ss-dur-dropdown) var(--ss-ease), visibility var(--ss-dur-dropdown) var(--ss-ease);
+}
+
+.ss-select-container.ss-dropup .ss-select-dropdown {
+  top: auto;
+  bottom: calc(100% + 4px);
+  transform-origin: bottom center;
+}
+
+.ss-select-container.is-open .ss-select-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.ss-select-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ss-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--ss-ink);
+  cursor: pointer;
+}
+
+.ss-select-option:hover,
+.ss-select-option.is-focused {
+  background-color: var(--ss-surface-hover);
+  color: var(--ss-ink);
+}
+
+.ss-select-option.is-selected {
+  background-color: var(--ss-primary-tint);
+  color: var(--ss-link);
+  font-weight: 600;
+}
+
+.ss-select-option.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ss-select-option .ss-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ss-select-option .ss-option-check {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--ss-link);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.ss-select-option.is-selected .ss-option-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ss-native-select-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

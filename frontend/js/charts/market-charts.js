@@ -1,52 +1,104 @@
-/* ShareSync Market Charts — Prototype 2: OHLC Candlestick + Volume (with close-price line fallback) */
+/* ShareSync Market Charts — Strict OHLC Candlestick + Volume (honest close-price fallback) */
 (function (global) {
   "use strict";
 
   const root = (global.ShareSyncCharts = global.ShareSyncCharts || {});
 
-  function hasValidOhlc(history) {
-    if (!Array.isArray(history) || history.length === 0) return false;
-    const validCount = history.filter(h => {
-      const o = Number(h.openPrice);
-      const hi = Number(h.highPrice);
-      const lo = Number(h.lowPrice);
-      const c = Number(h.price);
-      return (
-        Number.isFinite(o) &&
-        Number.isFinite(hi) &&
-        Number.isFinite(lo) &&
-        Number.isFinite(c) &&
-        o > 0 &&
-        hi > 0 &&
-        lo > 0 &&
-        c > 0 &&
-        hi >= lo
-      );
-    }).length;
-    return validCount >= Math.max(1, Math.floor(history.length * 0.8));
+  function parsePositiveFinite(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const num = Number(value);
+    return Number.isFinite(num) && num > 0 ? num : null;
   }
 
-  function hasValidVolume(history) {
-    if (!Array.isArray(history) || history.length === 0) return false;
-    return history.some(h => h.volume != null && Number(h.volume) > 0);
+  function parseVolume(row) {
+    if (!row || row.volume === null || row.volume === undefined || row.volume === "") {
+      return null;
+    }
+    const num = Number(row.volume);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  }
+
+  function isValidOhlcRow(row) {
+    if (!row) return false;
+    const o = parsePositiveFinite(row.openPrice);
+    const hi = parsePositiveFinite(row.highPrice);
+    const lo = parsePositiveFinite(row.lowPrice);
+    const c = parsePositiveFinite(row.price);
+    if (o === null || hi === null || lo === null || c === null) return false;
+    if (hi < lo) return false;
+    if (hi < Math.max(o, c)) return false;
+    if (lo > Math.min(o, c)) return false;
+    return true;
+  }
+
+  function analyzeOhlc(history) {
+    if (!Array.isArray(history) || history.length === 0) {
+      return { validCount: 0, totalCount: 0, allValid: false, anyPresent: false };
+    }
+    let validCount = 0;
+    let anyPresent = false;
+    for (let i = 0; i < history.length; i++) {
+      const r = history[i];
+      if (
+        r &&
+        (r.openPrice !== null && r.openPrice !== undefined ||
+          r.highPrice !== null && r.highPrice !== undefined ||
+          r.lowPrice !== null && r.lowPrice !== undefined)
+      ) {
+        anyPresent = true;
+      }
+      if (isValidOhlcRow(r)) validCount++;
+    }
+    return {
+      validCount,
+      totalCount: history.length,
+      allValid: validCount === history.length,
+      anyPresent
+    };
+  }
+
+  function analyzeVolume(history) {
+    if (!Array.isArray(history) || history.length === 0) {
+      return { presentCount: 0, nonZeroCount: 0, totalCount: 0, coverageRatio: 0, enabled: false };
+    }
+    let presentCount = 0;
+    let nonZeroCount = 0;
+    for (let i = 0; i < history.length; i++) {
+      const v = parseVolume(history[i]);
+      if (v !== null) {
+        presentCount++;
+        if (v > 0) nonZeroCount++;
+      }
+    }
+    const coverageRatio = presentCount / history.length;
+    return {
+      presentCount,
+      nonZeroCount,
+      totalCount: history.length,
+      coverageRatio,
+      enabled: nonZeroCount > 0 && coverageRatio >= 0.5
+    };
   }
 
   function buildCandlestickOption(t, history, period, showVolume, reduceMotion) {
     const fmt = root.formatters;
     const dates = history.map(h => fmt.formatShortDate(h.recordedAt, period));
-    const ohlc = history.map(h => {
-      const c = Number(h.price);
-      const o = h.openPrice != null && Number(h.openPrice) > 0 ? Number(h.openPrice) : c;
-      const hi = h.highPrice != null && Number(h.highPrice) > 0 ? Number(h.highPrice) : Math.max(o, c);
-      const lo = h.lowPrice != null && Number(h.lowPrice) > 0 ? Number(h.lowPrice) : Math.min(o, c);
-      // ECharts candlestick order: [open, close, lowest, highest]
-      return [o, c, lo, hi];
-    });
+    // All rows are guaranteed valid by analyzeOhlc().allValid; no synthetic fallbacks.
+    const ohlc = history.map(h => [
+      Number(h.openPrice),
+      Number(h.price),
+      Number(h.lowPrice),
+      Number(h.highPrice)
+    ]);
+    // Keep missing volume as null (gap) and distinguish genuine 0 volume.
     const volumes = history.map((h, i) => {
-      const v = Number(h.volume || 0);
+      const v = parseVolume(h);
+      if (v === null) {
+        return { value: null };
+      }
       const [o, c] = ohlc[i];
       return {
-        value: Number.isFinite(v) && v > 0 ? v : 0,
+        value: v,
         itemStyle: {
           color: c >= o ? t.profitSoft : t.lossSoft
         }
@@ -212,16 +264,15 @@
           const chg = c - o;
           const chgPct = o > 0 ? (chg / o) * 100 : 0;
           const chgColor = chg >= 0 ? t.profit : t.loss;
+          const rawVol = parseVolume(r);
           const lines = [
             `<div style="font-weight:600;margin-bottom:4px;">${fmt.escapeHtml(fmt.formatFullDate(r.recordedAt))}</div>`,
             `<div>Open: <strong>${fmt.formatBDT(o)}</strong></div>`,
             `<div>High: <strong>${fmt.formatBDT(hi)}</strong></div>`,
             `<div>Low: <strong>${fmt.formatBDT(lo)}</strong></div>`,
-            `<div>Close: <strong>${fmt.formatBDT(c)}</strong> <span style="color:${chgColor};">(${chg >= 0 ? "+" : ""}${chgPct.toFixed(2)}%)</span></div>`
+            `<div>Close: <strong>${fmt.formatBDT(c)}</strong> <span style="color:${chgColor};">(${chg >= 0 ? "+" : ""}${chgPct.toFixed(2)}%)</span></div>`,
+            `<div>Volume: <strong>${fmt.formatVolume(rawVol)}</strong></div>`
           ];
-          if (showVolume && r.volume != null && Number(r.volume) > 0) {
-            lines.push(`<div>Volume: <strong>${fmt.formatVolume(r.volume)}</strong></div>`);
-          }
           if (r.source) {
             lines.push(`<div style="opacity:0.75;margin-top:3px;font-size:11px;">Source: ${fmt.escapeHtml(r.source)}</div>`);
           }
@@ -239,7 +290,7 @@
   function buildCloseLineOption(t, history, period, reduceMotion) {
     const fmt = root.formatters;
     const dates = history.map(h => fmt.formatShortDate(h.recordedAt, period));
-    const prices = history.map(h => Number(h.price));
+    const prices = history.map(h => parsePositiveFinite(h.price));
 
     return {
       animation: !reduceMotion,
@@ -252,9 +303,12 @@
           const p = params && params[0];
           const r = p ? history[p.dataIndex] : null;
           if (!r) return "";
+          const closeVal = parsePositiveFinite(r.price);
+          const rawVol = parseVolume(r);
           return [
             `<div style="font-weight:600;margin-bottom:4px;">${fmt.escapeHtml(fmt.formatFullDate(r.recordedAt))}</div>`,
-            `<div>Close: <strong>${fmt.formatBDT(r.price)}</strong></div>`
+            `<div>Close: <strong>${closeVal !== null ? fmt.formatBDT(closeVal) : "Not recorded"}</strong></div>`,
+            `<div>Volume: <strong>${fmt.formatVolume(rawVol)}</strong></div>`
           ].join("");
         }
       }),
@@ -284,6 +338,7 @@
           name: "Close Price",
           type: "line",
           data: prices,
+          connectNulls: false,
           smooth: false,
           showSymbol: history.length <= 24,
           symbolSize: 5,
@@ -298,12 +353,28 @@
   function renderCompanyMarketChart(containerEl, history, period) {
     if (!containerEl || !Array.isArray(history) || history.length === 0) {
       if (containerEl) root.lifecycle.disposeChart(containerEl);
-      return { mode: "empty", lastRecordedAt: null };
+      return {
+        mode: "empty",
+        lastRecordedAt: null,
+        count: 0,
+        ohlcValidCount: 0,
+        totalCount: 0,
+        volumePresentCount: 0,
+        volumeEnabled: false
+      };
     }
 
-    const useOhlc = hasValidOhlc(history);
-    const showVolume = useOhlc && hasValidVolume(history);
-    const mode = useOhlc ? (showVolume ? "candlestick-volume" : "candlestick") : "line";
+    const ohlcInfo = analyzeOhlc(history);
+    const volInfo = analyzeVolume(history);
+    const useOhlc = ohlcInfo.allValid;
+    const showVolume = useOhlc && volInfo.enabled;
+    const mode = useOhlc
+      ? showVolume
+        ? "candlestick-volume"
+        : "candlestick"
+      : ohlcInfo.anyPresent
+        ? "line-incomplete-ohlc"
+        : "line";
     const reduceMotion = root.theme.prefersReducedMotion();
     const lastRecordedAt = history[history.length - 1].recordedAt || null;
 
@@ -316,12 +387,24 @@
       { key: containerEl.id || containerEl, renderer: "canvas" }
     );
 
-    return { mode, lastRecordedAt, count: history.length };
+    return {
+      mode,
+      lastRecordedAt,
+      count: history.length,
+      ohlcValidCount: ohlcInfo.validCount,
+      totalCount: ohlcInfo.totalCount,
+      volumePresentCount: volInfo.presentCount,
+      volumeEnabled: showVolume
+    };
   }
 
   root.market = {
     renderCompanyMarketChart,
-    hasValidOhlc,
-    hasValidVolume
+    isValidOhlcRow,
+    analyzeOhlc,
+    analyzeVolume,
+    parseVolume,
+    buildCandlestickOption,
+    buildCloseLineOption
   };
 })(window);

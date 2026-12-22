@@ -48,8 +48,10 @@
   }
 
   function formatVolume(value) {
+    if (value === null || value === undefined || value === "") return "Not recorded";
     const num = Number(value);
-    if (!Number.isFinite(num) || num <= 0) return "—";
+    if (!Number.isFinite(num) || num < 0) return "Not recorded";
+    if (num === 0) return "0";
     if (num >= 1e6) return `${(num / 1e6).toFixed(2)}M`;
     if (num >= 1e3) return `${(num / 1e3).toFixed(1)}k`;
     return num.toLocaleString("en-US", { maximumFractionDigits: 0 });

@@ -32,8 +32,12 @@
   }
 
   function refreshAllThemes() {
-    registry.forEach(entry => {
-      if (entry && entry.instance && !entry.instance.isDisposed()) {
+    Array.from(registry.entries()).forEach(([key, entry]) => {
+      if (!entry || !entry.container || entry.container.isConnected === false) {
+        disposeChart(key);
+        return;
+      }
+      if (entry.instance && !entry.instance.isDisposed()) {
         try {
           const tokens = root.theme.getThemeTokens();
           const option = entry.buildOption(tokens, entry.container);

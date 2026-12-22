@@ -1,46 +1,54 @@
-/* ShareSync Design System — Tokens (Light & Dark Themes) */
+/* ShareSync Design System — Seashell Garnet Afternoon Tokens (Light & Dark) */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
   /* Core surfaces */
-  --ss-canvas: #F7F6F2;
-  --ss-surface: #FFFFFF;
-  --ss-surface-muted: #F0F1EC;
-  --ss-surface-hover: #F4F5F0;
+  --ss-canvas: #FAF9F6;          /* Warm Canvas */
+  --ss-surface: #FFFFFF;         /* Surface */
+  --ss-surface-muted: #F2F4F5;
+  --ss-surface-hover: #EEF2F5;
+
+  /* Official Seashell Garnet Afternoon palette */
+  --ss-harbor: #30525C;          /* Deep Harbor */
+  --ss-lagoon: #09A1A1;          /* Lagoon */
+  --ss-coral: #F96E81;           /* Garnet Coral */
+  --ss-seashell: #F6C992;        /* Seashell */
+  --ss-mist: #ACC0D3;            /* Mist Blue */
+  --ss-dusty-rose: #D396A6;      /* Dusty Rose */
+  --ss-steel: #5484A4;           /* Steel Blue */
+
+  /* Accessible primary action & tints */
+  --ss-primary: #087F80;         /* Accessible Lagoon (>= 4.8:1 with white text) */
+  --ss-primary-hover: #066869;
+  --ss-primary-tint: #E6F4F4;
+  --ss-on-primary: #FFFFFF;
+
+  --ss-seashell-tint: #FDF5EA;
+  --ss-steel-tint: #EBF2F7;
 
   /* Text hierarchy */
-  --ss-ink: #202923;
-  --ss-text-secondary: #5D6A63;
-  --ss-text-muted: #6C7870; /* Darkened slightly from #849087 for WCAG AA >= 4.5:1 on white/canvas */
+  --ss-ink: #1D3138;             /* Deepened Harbor ink (>12:1 on canvas/surface) */
+  --ss-text-secondary: #48636D;  /* >6.1:1 on white */
+  --ss-text-muted: #5F7680;      /* >=4.7:1 on white/canvas */
 
   /* Borders */
-  --ss-border: #E2E6DF;
-  --ss-border-strong: #CBD2C7;
-
-  /* Brand */
-  --ss-forest: #1E4D3B;
-  --ss-forest-hover: #173E30;
-  --ss-forest-tint: #E8F0EB;
-  --ss-on-forest: #FFFFFF;
-
-  /* Secondary accent */
-  --ss-teal: #2B5B6C;
-  --ss-teal-tint: #EAF0F2;
+  --ss-border: #DCE4EB;
+  --ss-border-strong: #ACC0D3;   /* Mist Blue */
 
   /* Financial semantic colors (separate from brand) */
-  --ss-profit: #168052;
-  --ss-profit-tint: #E6F4ED;
-  --ss-loss: #B64B46;
-  --ss-loss-tint: #F9EAE9;
-  --ss-warning: #8A6427;
-  --ss-warning-tint: #F7F0E2;
+  --ss-profit: #0D7A66;
+  --ss-profit-tint: #E5F4F1;
+  --ss-loss: #A53E53;            /* Accessible Garnet text/status */
+  --ss-loss-tint: #FDEEEF;
+  --ss-warning: #8C5E22;
+  --ss-warning-tint: #FDF4E7;
 
   /* Focus ring */
-  --ss-focus-ring: rgba(30, 77, 59, 0.24);
+  --ss-focus-ring: rgba(8, 127, 128, 0.26);
 
-  /* Typography */
+  /* Typography (self-hosted Google Sans variable font) */
   --ss-font-sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --ss-font-mono: var(--ss-font-sans);
 
@@ -62,9 +70,9 @@
   --ss-radius-pill: 999px;
 
   /* Subtle, short-range shadows */
-  --ss-shadow-xs: 0 1px 2px rgba(32, 41, 35, 0.04);
-  --ss-shadow-sm: 0 2px 6px rgba(32, 41, 35, 0.06), 0 1px 2px rgba(32, 41, 35, 0.04);
-  --ss-shadow-md: 0 8px 24px rgba(32, 41, 35, 0.08), 0 2px 6px rgba(32, 41, 35, 0.04);
+  --ss-shadow-xs: 0 1px 2px rgba(48, 82, 92, 0.05);
+  --ss-shadow-sm: 0 2px 6px rgba(48, 82, 92, 0.07), 0 1px 2px rgba(48, 82, 92, 0.04);
+  --ss-shadow-md: 0 8px 24px rgba(48, 82, 92, 0.10), 0 2px 6px rgba(48, 82, 92, 0.05);
 
   /* Shell dimensions (two-tier horizontal navigation) */
   --ss-topbar-height: 64px;
@@ -77,14 +85,22 @@
   --ss-dur-hover: 140ms;
   --ss-dur-dropdown: 170ms;
   --ss-dur-modal: 190ms;
-  --ss-dur-sidebar: 220ms;
+  --ss-dur-nav: 160ms;
   --ss-dur-page: 190ms;
 
   /* Scrollbar */
-  --ss-scrollbar-track: #F0F1EC;
-  --ss-scrollbar-thumb: #BAC3B8;
+  --ss-scrollbar-track: #F2F4F5;
+  --ss-scrollbar-thumb: #ACC0D3;
 
-  /* Legacy aliases for shared JS / Bootstrap interop */
+  /* Semantic aliases mapped cleanly across all Stage 1 CSS modules */
+  --ss-forest: var(--ss-primary);
+  --ss-forest-hover: var(--ss-primary-hover);
+  --ss-forest-tint: var(--ss-primary-tint);
+  --ss-on-forest: var(--ss-on-primary);
+  --ss-teal: var(--ss-steel);
+  --ss-teal-tint: var(--ss-steel-tint);
+
+  /* Legacy aliases for shared JS / Bootstrap modal interop */
   --color-background: var(--ss-canvas);
   --color-surface: var(--ss-surface);
   --color-surface-soft: var(--ss-surface-muted);
@@ -95,10 +111,10 @@
   --color-text: var(--ss-ink);
   --color-text-secondary: var(--ss-text-secondary);
   --color-text-muted: var(--ss-text-muted);
-  --color-accent: var(--ss-forest);
-  --color-accent-hover: var(--ss-forest-hover);
-  --color-accent-soft: var(--ss-forest-tint);
-  --color-primary-soft: var(--ss-forest-tint);
+  --color-accent: var(--ss-primary);
+  --color-accent-hover: var(--ss-primary-hover);
+  --color-accent-soft: var(--ss-primary-tint);
+  --color-primary-soft: var(--ss-primary-tint);
   --color-positive: var(--ss-profit);
   --color-positive-soft: var(--ss-profit-tint);
   --color-negative: var(--ss-loss);
@@ -117,47 +133,52 @@
   --bs-border-color: var(--ss-border);
   --bs-secondary-color: var(--ss-text-secondary);
   --bs-tertiary-bg: var(--ss-surface-muted);
-  --bs-primary: var(--ss-forest);
-  --bs-link-color: var(--ss-forest);
-  --bs-link-hover-color: var(--ss-forest-hover);
+  --bs-primary: var(--ss-primary);
+  --bs-link-color: var(--ss-primary);
+  --bs-link-hover-color: var(--ss-primary-hover);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --ss-canvas: #111614;
-  --ss-surface: #18201C;
-  --ss-surface-muted: #1F2924;
-  --ss-surface-hover: #24302A;
+  --ss-canvas: #10191C;
+  --ss-surface: #162328;
+  --ss-surface-muted: #1E2E34;
+  --ss-surface-hover: #24363D;
 
-  --ss-ink: #EEF2EE;
-  --ss-text-secondary: #A9B5AE;
-  --ss-text-muted: #8E9C94;
+  --ss-ink: #EDF3F5;
+  --ss-text-secondary: #AFC2CA;
+  --ss-text-muted: #8FA6B0;
 
-  --ss-border: #2A3630;
-  --ss-border-strong: #3B4B43;
+  --ss-border: #2A3F47;
+  --ss-border-strong: #3C5661;
 
-  --ss-forest: #3E8B6B;
-  --ss-forest-hover: #4B9D7B;
-  --ss-forest-tint: #1B3329;
-  --ss-on-forest: #FFFFFF;
+  --ss-primary: #0A8C8D;
+  --ss-primary-hover: #0DA3A4;
+  --ss-primary-tint: #143235;
+  --ss-on-primary: #FFFFFF;
 
-  --ss-teal: #5B9BB0;
-  --ss-teal-tint: #1B2E36;
+  --ss-lagoon: #24C4C4;
+  --ss-steel: #7AA9C8;
+  --ss-steel-tint: #192B36;
+  --ss-seashell: #F6C992;
+  --ss-seashell-tint: #342A1B;
+  --ss-coral: #F96E81;
+  --ss-dusty-rose: #D396A6;
 
-  --ss-profit: #38B980;
-  --ss-profit-tint: #163226;
-  --ss-loss: #E1706A;
-  --ss-loss-tint: #382020;
-  --ss-warning: #D6AA57;
-  --ss-warning-tint: #332A18;
+  --ss-profit: #2BC09D;
+  --ss-profit-tint: #13312C;
+  --ss-loss: #F98494;
+  --ss-loss-tint: #391E26;
+  --ss-warning: #F6C992;
+  --ss-warning-tint: #342A1B;
 
-  --ss-focus-ring: rgba(62, 139, 107, 0.36);
+  --ss-focus-ring: rgba(36, 196, 196, 0.35);
 
-  --ss-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --ss-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.30), 0 1px 2px rgba(0, 0, 0, 0.22);
-  --ss-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --ss-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --ss-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --ss-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28);
 
-  --ss-scrollbar-track: #18201C;
-  --ss-scrollbar-thumb: #3B4B43;
+  --ss-scrollbar-track: #162328;
+  --ss-scrollbar-thumb: #3C5661;
 }

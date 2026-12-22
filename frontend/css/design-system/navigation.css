@@ -49,16 +49,50 @@
   letter-spacing: -0.02em;
 }
 
+.ss-brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.ss-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ss-icon-sm {
+  width: 15px;
+  height: 15px;
+}
+
 .ss-brand-name {
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--ss-ink);
+  color: var(--ss-harbor);
   white-space: nowrap;
 }
 
+[data-theme="dark"] .ss-brand-name {
+  color: var(--ss-ink);
+}
+
 .ss-brand-name span {
-  color: var(--ss-forest);
+  color: var(--ss-primary);
+}
+
+[data-theme="dark"] .ss-brand-name span {
+  color: var(--ss-lagoon);
 }
 
 /* Global Search */
@@ -79,7 +113,8 @@
   position: absolute;
   left: 11px;
   color: var(--ss-text-muted);
-  font-size: 14px;
+  width: 15px;
+  height: 15px;
   pointer-events: none;
 }
 
@@ -373,13 +408,13 @@
 .ss-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   height: 34px;
-  padding: 0 11px;
+  padding: 0 9px;
   border-radius: var(--ss-radius-sm);
   color: var(--ss-text-secondary);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
@@ -406,14 +441,21 @@
 
 .ss-nav-link.active,
 .ss-nav-link[aria-current="page"] {
-  background: var(--ss-forest-tint);
-  color: var(--ss-forest);
+  background: var(--ss-primary-tint);
+  color: var(--ss-primary);
   font-weight: 600;
 }
 
+[data-theme="dark"] .ss-nav-link.active,
+[data-theme="dark"] .ss-nav-link[aria-current="page"] {
+  color: var(--ss-lagoon);
+}
+
 .ss-nav-link.active i,
-.ss-nav-link[aria-current="page"] i {
-  color: var(--ss-forest);
+.ss-nav-link[aria-current="page"] i,
+.ss-nav-link.active .ss-icon,
+.ss-nav-link[aria-current="page"] .ss-icon {
+  color: currentColor;
 }
 
 .ss-subnav-more {

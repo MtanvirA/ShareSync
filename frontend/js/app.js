@@ -984,10 +984,10 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
 
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
         const isUp = (perf.netChange || 0) >= 0;
-        const strokeColor = isUp ? (isDark ? "#38B980" : "#168052") : (isDark ? "#E1706A" : "#B64B46");
-        const fillColor = isUp ? (isDark ? "rgba(56, 185, 128, 0.10)" : "rgba(22, 128, 82, 0.08)") : (isDark ? "rgba(225, 112, 106, 0.10)" : "rgba(182, 75, 70, 0.08)");
-        const gridColor = isDark ? "rgba(238, 242, 238, 0.06)" : "rgba(32, 41, 35, 0.06)";
-        const tickColor = isDark ? "#8E9C94" : "#6C7870";
+        const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
+        const fillColor = isUp ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)") : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
+        const gridColor = isDark ? "rgba(237, 243, 245, 0.07)" : "rgba(48, 82, 92, 0.07)";
+        const tickColor = isDark ? "#8FA6B0" : "#5F7680";
         const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         const ctx = canvas.getContext("2d");
@@ -1022,10 +1022,10 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: isDark ? "#1F2924" : "#202923",
+                backgroundColor: isDark ? "#1E2E34" : "#1D3138",
                 titleColor: "#FFFFFF",
-                bodyColor: "#EEF2EE",
-                borderColor: isDark ? "#3B4B43" : "#202923",
+                bodyColor: "#EDF3F5",
+                borderColor: isDark ? "#3C5661" : "#30525C",
                 borderWidth: 1,
                 titleFont: { family: "Google Sans, sans-serif", size: 12, weight: "600" },
                 bodyFont: { family: "Google Sans, sans-serif", size: 12 },
@@ -1072,7 +1072,7 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
       if (holdingsLabelEl) holdingsLabelEl.textContent = summary.holdingsCount === 1 ? "holding" : "holdings";
 
       const sectors = d.sectorAllocation || [];
-      const palette = ["#1E4D3B", "#2B5B6C", "#4A7C6F", "#946D2E", "#5B7A8C", "#6B8E6E", "#7B6B52", "#5D6A63", "#849087"];
+      const palette = ["#30525C", "#09A1A1", "#5484A4", "#F6C992", "#F96E81", "#D396A6", "#ACC0D3", "#087F80", "#A53E53"];
 
       if (allocListEl) {
         if (sectors.length === 0) {
@@ -1270,8 +1270,8 @@ function getStoredThemePreference() {
 
 function updateChartsForTheme(theme) {
   const isDark = theme === "dark";
-  const gridColor = isDark ? "rgba(238, 242, 238, 0.06)" : "rgba(32, 41, 35, 0.06)";
-  const textColor = isDark ? "#8E9C94" : "#6C7870";
+  const gridColor = isDark ? "rgba(237, 243, 245, 0.07)" : "rgba(48, 82, 92, 0.07)";
+  const textColor = isDark ? "#8FA6B0" : "#5F7680";
 
   if (typeof Chart !== "undefined") {
     Chart.defaults.color = textColor;
@@ -1287,13 +1287,13 @@ function updateChartsForTheme(theme) {
         const lastVal = ds.data[ds.data.length - 1] || 0;
         const isUp = lastVal >= firstVal;
 
-        const strokeColor = isUp ? (isDark ? "#38B980" : "#168052") : (isDark ? "#E1706A" : "#B64B46");
-        const fillColor = isUp ? (isDark ? "rgba(56, 185, 128, 0.10)" : "rgba(22, 128, 82, 0.08)") : (isDark ? "rgba(225, 112, 106, 0.10)" : "rgba(182, 75, 70, 0.08)");
+        const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
+        const fillColor = isUp ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)") : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
 
         ds.borderColor = strokeColor;
         ds.backgroundColor = fillColor;
         ds.pointBackgroundColor = strokeColor;
-        ds.pointBorderColor = isDark ? "#18201C" : "#FFFFFF";
+        ds.pointBorderColor = isDark ? "#162328" : "#FFFFFF";
       }
       if (portfolioChart.options?.scales?.x) {
         if (portfolioChart.options.scales.x.ticks) portfolioChart.options.scales.x.ticks.color = textColor;
@@ -1303,8 +1303,8 @@ function updateChartsForTheme(theme) {
         if (portfolioChart.options.scales.y.grid) portfolioChart.options.scales.y.grid.color = gridColor;
       }
       if (portfolioChart.options?.plugins?.tooltip) {
-        portfolioChart.options.plugins.tooltip.backgroundColor = isDark ? "#1F2924" : "#202923";
-        portfolioChart.options.plugins.tooltip.borderColor = isDark ? "#3B4B43" : "#202923";
+        portfolioChart.options.plugins.tooltip.backgroundColor = isDark ? "#1E2E34" : "#1D3138";
+        portfolioChart.options.plugins.tooltip.borderColor = isDark ? "#3C5661" : "#30525C";
         portfolioChart.options.plugins.tooltip.borderWidth = 1;
       }
       portfolioChart.update();

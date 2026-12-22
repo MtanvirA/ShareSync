@@ -41,8 +41,8 @@
   --ss-focus-ring: rgba(30, 77, 59, 0.24);
 
   /* Typography */
-  --ss-font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --ss-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ss-font-sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ss-font-mono: var(--ss-font-sans);
 
   /* Spacing (4px base rhythm) */
   --ss-space-1: 4px;
@@ -66,10 +66,9 @@
   --ss-shadow-sm: 0 2px 6px rgba(32, 41, 35, 0.06), 0 1px 2px rgba(32, 41, 35, 0.04);
   --ss-shadow-md: 0 8px 24px rgba(32, 41, 35, 0.08), 0 2px 6px rgba(32, 41, 35, 0.04);
 
-  /* Shell dimensions */
-  --ss-sidebar-width: 240px;
-  --ss-sidebar-collapsed: 72px;
+  /* Shell dimensions (two-tier horizontal navigation) */
   --ss-topbar-height: 64px;
+  --ss-subnav-height: 48px;
   --ss-content-max: 1320px;
 
   /* Motion */

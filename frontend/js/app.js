@@ -6685,16 +6685,13 @@ function renderPriceHistoryChart(history, period, isUp) {
   if (!canvas) return;
 
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  const strokeColor = isUp ? (isDark ? "#10B981" : "#16A34A") : (isDark ? "#F43F5E" : "#DC2626");
-  const gradTop = isUp
-    ? (isDark ? "rgba(16, 185, 129, 0.25)" : "rgba(22, 163, 74, 0.18)")
-    : (isDark ? "rgba(244, 63, 94, 0.25)" : "rgba(220, 38, 38, 0.18)");
-  const gradBottom = isUp ? "rgba(16, 185, 129, 0.0)" : "rgba(244, 63, 94, 0.0)";
+  const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
+  const fillColor = isUp
+    ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)")
+    : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ctx = canvas.getContext("2d");
-  const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-  gradient.addColorStop(0, gradTop);
-  gradient.addColorStop(1, gradBottom);
 
   const labels = history.map(h => {
     const d = new Date(h.recordedAt);
@@ -6722,20 +6719,21 @@ function renderPriceHistoryChart(history, period, isUp) {
         label: "Market Price",
         data: prices,
         borderColor: strokeColor,
-        borderWidth: 2.5,
-        backgroundColor: gradient,
+        borderWidth: 2,
+        backgroundColor: fillColor,
         fill: true,
-        tension: 0.3,
+        tension: 0.25,
         pointRadius: history.length === 1 ? 5 : (history.length > 50 ? 0 : 3),
-        pointHoverRadius: 6,
+        pointHoverRadius: 5,
         pointBackgroundColor: strokeColor,
-        pointBorderColor: isDark ? "#111726" : "#ffffff",
+        pointBorderColor: isDark ? "#162328" : "#FFFFFF",
         pointBorderWidth: 2
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: reduceMotion ? false : { duration: 450 },
       interaction: {
         intersect: false,
         mode: "index"
@@ -7266,16 +7264,13 @@ function renderCompanyPriceChartCanvas(history, period, isUp) {
   if (!canvas) return;
 
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  const strokeColor = isUp ? (isDark ? "#10B981" : "#16A34A") : (isDark ? "#F43F5E" : "#DC2626");
-  const gradTop = isUp
-    ? (isDark ? "rgba(16, 185, 129, 0.28)" : "rgba(22, 163, 74, 0.20)")
-    : (isDark ? "rgba(244, 63, 94, 0.28)" : "rgba(220, 38, 38, 0.20)");
-  const gradBottom = isUp ? "rgba(16, 185, 129, 0.0)" : "rgba(244, 63, 94, 0.0)";
+  const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
+  const fillColor = isUp
+    ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)")
+    : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ctx = canvas.getContext("2d");
-  const gradient = ctx.createLinearGradient(0, 0, 0, 320);
-  gradient.addColorStop(0, gradTop);
-  gradient.addColorStop(1, gradBottom);
 
   const labels = history.map(h => {
     const d = new Date(h.recordedAt);
@@ -7303,20 +7298,21 @@ function renderCompanyPriceChartCanvas(history, period, isUp) {
         label: "Price",
         data: prices,
         borderColor: strokeColor,
-        borderWidth: 2.5,
-        backgroundColor: gradient,
+        borderWidth: 2,
+        backgroundColor: fillColor,
         fill: true,
-        tension: 0.3,
+        tension: 0.25,
         pointRadius: history.length === 1 ? 5 : (history.length > 50 ? 0 : 3),
-        pointHoverRadius: 6,
+        pointHoverRadius: 5,
         pointBackgroundColor: strokeColor,
-        pointBorderColor: isDark ? "#111726" : "#ffffff",
+        pointBorderColor: isDark ? "#162328" : "#FFFFFF",
         pointBorderWidth: 2
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: reduceMotion ? false : { duration: 450 },
       interaction: {
         intersect: false,
         mode: "index"

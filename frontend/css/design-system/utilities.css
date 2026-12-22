@@ -1,10 +1,12 @@
 /* ShareSync Design System — Semantic & Utility Helpers */
 
-.positive-text {
+.positive-text,
+.positive-value {
   color: var(--ss-profit) !important;
 }
 
-.negative-text {
+.negative-text,
+.negative-value {
   color: var(--ss-loss) !important;
 }
 

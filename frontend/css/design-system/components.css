@@ -235,3 +235,135 @@
   color: var(--ss-profit);
   border: 1px solid rgba(22, 128, 82, 0.25);
 }
+
+/* =========================
+   SHARED STAGE 2 PRIMITIVES
+========================= */
+
+.form-hidden {
+  display: none !important;
+}
+
+.close-form-button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ss-border);
+  background: var(--ss-surface);
+  color: var(--ss-text-secondary);
+  border-radius: var(--ss-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--ss-dur-hover) var(--ss-ease), color var(--ss-dur-hover) var(--ss-ease), border-color var(--ss-dur-hover) var(--ss-ease);
+}
+
+.close-form-button:hover {
+  background: var(--ss-surface-muted);
+  color: var(--ss-ink);
+  border-color: var(--ss-border-strong);
+}
+
+.metric-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ss-space-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ss-border);
+  font-size: 13px;
+}
+
+.metric-row:last-child {
+  border-bottom: 0;
+}
+
+.metric-row > span {
+  color: var(--ss-text-secondary);
+}
+
+.metric-row > strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ss-ink);
+  text-align: right;
+}
+
+/* Shared activity ledger rows (Dashboard & Portfolio) */
+.activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--ss-border);
+}
+
+.activity-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.activity-item:first-child {
+  padding-top: 2px;
+}
+
+.activity-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ss-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.activity-icon.buy {
+  background: var(--ss-steel-tint);
+  color: var(--ss-steel);
+}
+
+.activity-icon.sell {
+  background: var(--ss-profit-tint);
+  color: var(--ss-profit);
+}
+
+.activity-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-info strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ss-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-info span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ss-text-muted);
+}
+
+.activity-amount {
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ss-ink);
+  white-space: nowrap;
+}

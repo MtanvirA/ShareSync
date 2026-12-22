@@ -2,7 +2,7 @@
 
 **Branch:** `feature/sharesync-saas-ui`
 **Baseline:** `bc37518a9dcbc5fb7261d0af04f668eedb72be8c`
-**Stage 1 status:** Implemented for `index.html`, `login.html`, `register.html` (two-tier horizontal top navigation, self-hosted Google Sans variable font + `OFL.txt`, real notifications API integration, light-first default, zero decorative gradients)
+**Stage 1 status:** Complete for `index.html`, `login.html`, `register.html` (**Seashell Garnet Afternoon** palette, two-tier horizontal top navigation, self-hosted Google Sans variable font + `OFL.txt`, shared `favicon.svg` linked across all 18 HTML pages, `sharesync-icons.svg` navigation sprite, real Notifications API integration, light-first default, zero decorative gradients)
 **Frontend delivery model:** ASP.NET Core serves the `frontend/` directory as static files via `UseStaticFiles`.
 
 ## 1. Confirmed product-owner decisions

@@ -1,196 +1,73 @@
 # ShareSync UI/UX Design System
 
-**Status:** Stage 1 implemented (Dashboard, Login, Registration)
-**Design direction:** Light-first, calm financial workspace with a horizontal top navigation
+**Status:** Stage 1 complete — **Seashell Garnet Afternoon**
+**Design direction:** Calm, warm financial workspace with horizontal top navigation
 **Typography:** Official Google Sans variable family (self-hosted, SIL OFL 1.1)
-**Frontend:** HTML, CSS, Vanilla JavaScript, Bootstrap 5.3.8, Bootstrap Icons 1.13.1, and Chart.js 4.5.0
+**Frontend:** HTML5, CSS3, Vanilla JavaScript, Bootstrap 5.3.8, and Chart.js 4.5.0
 
 ---
 
-1. Financial clarity before decoration.
-2. Keep the horizontal application navigation at the top. Do not introduce a persistent vertical sidebar.
-3. Use a distinctive, expressive color identity without turning data-heavy screens into rainbow dashboards.
-4. Real API data only. Never fabricate market state, transactions, alerts or notifications.
-5. No emoji anywhere in the product interface or visual assets.
-6. No photographic imagery, stock photos, people photography or photorealistic illustrations.
-7. Use purpose-built SVG vector icons for navigation and functional controls. Illustrations are optional and only appropriate when they improve comprehension.
-8. Preserve existing authentication, authorization, API contracts, calculations and workflows.
-9. Prefer reusable primitives and centralized tokens over page-specific overrides.
+## 1. Product Principles
+1. Financial clarity before decoration — solid colors, crisp borders, subtle short-range shadows, zero gradients or glassmorphism.
+2. Horizontal top navigation is mandatory across desktop, tablet, and mobile. Do not introduce a vertical left sidebar or off-canvas sidebar.
+3. Self-hosted official Google Sans with `font-variant-numeric: tabular-nums` for aligned financial data.
+4. Custom vector SVG sprite (`frontend/assets/icons/sharesync-icons.svg`) for navigation destinations and one shared branded SVG favicon (`frontend/favicon.svg`) across all 18 HTML pages.
+5. Zero emoji, stock photos, people photography, or generic raster illustrations.
+6. Real API data only (including `/api/notifications/summary` — no hardcoded sample notifications).
 
 ---
 
-## 2. Color System (Light & Dark Tokens)
+## 2. Official Color System — Seashell Garnet Afternoon
 
 | Token | Light | Dark | Purpose |
 |---|---|---|---|
-| `--ss-canvas` | `#F7F6F2` | `#111614` | Main application canvas |
-| `--ss-surface` | `#FFFFFF` | `#18201C` | Primary panels, cards, inputs, sidebar, topbar |
-| `--ss-surface-muted` | `#F0F1EC` | `#1F2924` | Secondary surface, search input, timeframe track |
-| `--ss-surface-hover` | `#F4F5F0` | `#24302A` | Table row & list item hover |
-| `--ss-ink` | `#202923` | `#EEF2EE` | Primary text |
-| `--ss-text-secondary` | `#5D6A63` | `#A9B5AE` | Supporting text & labels |
-| `--ss-text-muted` | `#6C7870` | `#8E9C94` | Metadata, table headers (adjusted for WCAG AA ≥ 4.5:1) |
-| `--ss-border` | `#E2E6DF` | `#2A3630` | Structural borders & dividers |
-| `--ss-border-strong` | `#CBD2C7` | `#3B4B43` | Form control borders, hover outlines |
-| `--ss-forest` | `#1E4D3B` | `#3E8B6B` | Primary brand action |
-| `--ss-forest-hover` | `#173E30` | `#4B9D7B` | Primary brand hover |
-| `--ss-forest-tint` | `#E8F0EB` | `#1B3329` | Active navigation & subtle brand tint |
-| `--ss-teal` | `#2B5B6C` | `#5B9BB0` | Secondary accent (buy activity, charts) |
-| `--ss-teal-tint` | `#EAF0F2` | `#1B2E36` | Secondary accent tint |
-| `--ss-profit` | `#168052` | `#38B980` | Positive financial return (always paired with sign/icon) |
-| `--ss-profit-tint` | `#E6F4ED` | `#163226` | Positive surface tint |
-| `--ss-loss` | `#B64B46` | `#E1706A` | Negative financial return / validation error |
-| `--ss-loss-tint` | `#F9EAE9` | `#382020` | Negative surface tint |
-| `--ss-warning` | `#8A6427` | `#D6AA57` | Warning state |
-| `--ss-warning-tint` | `#F7F0E2` | `#332A18` | Warning surface tint |
+| `--ss-canvas` | `#FAF9F6` | `#10191C` | Warm Canvas background |
+| `--ss-surface` | `#FFFFFF` | `#162328` | Panels, header, inputs |
+| `--ss-surface-muted` | `#F2F4F5` | `#1E2E34` | Secondary surface, search input |
+| `--ss-surface-hover` | `#EEF2F5` | `#24363D` | Row/item hover |
+| `--ss-harbor` | `#30525C` | `#30525C` | Brand Deep Harbor base |
+| `--ss-lagoon` | `#09A1A1` | `#24C4C4` | Lagoon accent (active nav in dark mode) |
+| `--ss-primary` | `#087F80` | `#0A8C8D` | Accessible Lagoon primary action & links (≥ 4.8:1 with white) |
+| `--ss-primary-hover` | `#066869` | `#0DA3A4` | Primary hover |
+| `--ss-primary-tint` | `#E6F4F4` | `#143235` | Active navigation tint |
+| `--ss-steel` | `#5484A4` | `#7AA9C8` | Steel Blue secondary accent |
+| `--ss-steel-tint` | `#EBF2F7` | `#192B36` | Steel Blue tint (buy activity) |
+| `--ss-seashell` | `#F6C992` | `#F6C992` | Seashell warm accent |
+| `--ss-coral` | `#F96E81` | `#F96E81` | Garnet Coral accent |
+| `--ss-dusty-rose` | `#D396A6` | `#D396A6` | Dusty Rose chart/secondary accent |
+| `--ss-mist` | `#ACC0D3` | `#3C5661` | Mist Blue strong border |
+| `--ss-ink` | `#1D3138` | `#EDF3F5` | Primary text (> 12:1 on light surface) |
+| `--ss-text-secondary` | `#48636D` | `#AFC2CA` | Secondary text (> 6.1:1) |
+| `--ss-text-muted` | `#5F7680` | `#8FA6B0` | Metadata & headers (≥ 4.7:1) |
+| `--ss-border` | `#DCE4EB` | `#2A3F47` | Structural borders |
+| `--ss-profit` | `#0D7A66` | `#2BC09D` | Positive financial state (paired with sign/icon) |
+| `--ss-loss` | `#A53E53` | `#F98494` | Negative financial state / Garnet accessible text |
+| `--ss-warning` | `#8C5E22` | `#F6C992` | Warning state |
 
-Legacy `--color-*` aliases are mapped in `tokens.css` so shared JS helpers and Bootstrap components remain compatible during staged migration.
-
----
-
-### Primary typeface: Google Sans
-
-Use the official Google Sans variable font family from the Google Sans Project / Google Fonts source.
-
-- Official project: https://github.com/googlefonts/googlesans
-- Google Fonts family/license directory: https://github.com/google/fonts/tree/main/ofl/googlesans
-- License: SIL Open Font License 1.1.
-- Obtain official Roman WOFF2 variable assets (and italic only if actually needed).
-- Include the exact applicable OFL license and copyright notices.
-- Do not download from unofficial redistribution sites.
-- Do not confuse Google Sans with Product Sans.
-- Self-host font assets under the frontend static directory. No runtime Google Fonts CDN.
-- Use tabular numbers for financial values.
-- Keep the font's supported axes intact where practical; test the optical sizing/weight range in browser.
-
-Google Sans is the primary face for navigation, labels, headings, forms, tables and financial values. A secondary monospace family is optional only for technical identifiers where it demonstrably improves scanning; it is not the primary financial number face.
-
-## 4. Layout and navigation
-
-### Horizontal navigation is mandatory
-
-The current horizontal navigation pattern is a confirmed product-owner preference. Do not add a vertical left sidebar, collapsed icon rail or off-canvas sidebar.
-
-Preferred shell:
-1. Compact utility/header row with ShareSync brand, global company search, notifications, theme control and account menu.
-2. Horizontal primary navigation directly beneath or integrated with the header.
-3. Page content below.
-
-Navigation groups:
-- Workspace: Overview, Portfolio, Transactions, Watchlist, Companies.
-- Analysis: Analytics, Investment Intelligence, Goals, Simulator, Reports.
-- Insights: Dividends, Alerts, Learning Center.
-- Account: Activity, Settings.
-- Administration: Admin Control, displayed only under existing role rules.
-
-Use a More menu for lower-frequency destinations instead of cramming every route into a crowded row. Keep navigation labels readable, active state obvious, and interactions consistent.
-
-### Tablet and mobile
-
-Preserve the horizontal navigation model:
-- Deliberate horizontal scrolling of the nav strip when needed.
-- A compact More/overflow menu for secondary routes.
-- Keep active route visible or provide a simple way to reveal it.
-- Comfortable touch targets and keyboard focus.
-- Do not switch to a persistent or off-canvas vertical sidebar.
-- Prevent whole-page horizontal overflow; only the nav strip itself may scroll.
-
-## 5. Favicon and vector icon system
-
-### One shared browser favicon
-
-## 4. Spacing, Radius & Elevation
-- **Spacing rhythm (4px base):** `4`, `8`, `12`, `16`, `20`, `24`, `32`, `40`, `48px`
-- **Radii:** `--ss-radius-sm: 6px` (buttons, inputs, nav items), `--ss-radius-md: 10px` (dropdowns), `--ss-radius-lg: 12px` (panels, KPI strip, auth card, modals), `--ss-radius-pill: 999px` (status badges)
-- **Elevation:** Structural 1px borders first; subtle shadows (`--ss-shadow-xs`, `--ss-shadow-sm`, `--ss-shadow-md`) reserved for panels, auth card, dropdowns, and modals.
-
-- Compact controls: 6–8px radius.
-- Standard panels: 10–12px radius.
-- Large modal surfaces: 12–14px radius.
-- Pills reserved for statuses and compact filters.
-- Structural borders take priority over shadows.
-- Shadows are subtle and used to establish layering, not as decoration.
-
-## Icons, illustrations and imagery
-
-- No emoji anywhere in the product UI, navigation, notifications, empty states, charts, buttons, labels, placeholders or illustrations.
-- No photos, stock photography, people photography, photo-realistic images, or generic raster illustrations.
-- Use the existing Bootstrap Icons consistently for interface icons unless a justified, consistent SVG icon replacement is approved.
-- Custom SVG vector artwork is permitted only where it improves understanding or creates a useful empty/help state.
-- Vector illustrations should be minimal, geometric, brand-aligned, accessible and built from the approved palette.
-- Do not use decorative illustrations in data-dense dashboard areas merely to fill space.
-- Prefer an icon, concise copy and an actionable empty state over a large illustration.
-- Never use emoji as an image-generation or icon substitute.
+Chart palette (sector donut): `["#30525C", "#09A1A1", "#5484A4", "#F6C992", "#F96E81", "#D396A6", "#ACC0D3", "#087F80", "#A53E53"]`.
+Performance line chart uses solid strokes (`#0D7A66` / `#A53E53` light; `#2BC09D` / `#F96E81` dark) with restrained alpha fills (`0.08`/`0.10`) and zero canvas linear gradients.
 
 ---
 
-Build reusable styles for:
-- Brand/header and horizontal navigation.
-- Global company search and results.
-- Notification and profile dropdowns.
-- Theme control.
-- Page headers and action groups.
-- KPI / metric presentation.
-- Panels and section headers.
-- Financial data tables.
-- Filters and segmented controls.
-- Status badges and semantic alerts.
-- Modals, toasts and contextual drawers.
-- Loading, empty and error states.
-- Chart wrappers, legends and tooltips.
-- Consistent SVG icon usage.
+## 3. Typography & Vector Assets
+- **Fonts (`frontend/assets/fonts/`):** `google-sans-latin-var.woff2`, `google-sans-bengali-var.woff2` (native `৳` Taka glyphs), and official SIL OFL 1.1 `OFL.txt`.
+- **Shared Favicon (`frontend/favicon.svg`):** Linked across all **18 HTML pages** (`<link rel="icon" type="image/svg+xml" href="favicon.svg" />`). Connected-data `S` motif on Deep Harbor (`#30525C`) with Seashell (`#F6C992`), Lagoon (`#09A1A1`), and Garnet Coral (`#F96E81`) accents.
+- **Navigation Sprite (`frontend/assets/icons/sharesync-icons.svg`):** 24×24 `viewBox`, consistent rounded stroke, `currentColor`, rendered via external `<svg class="ss-icon"><use href="assets/icons/sharesync-icons.svg#<id>"></use></svg>`. Slider thumb fills use `var(--ss-surface, #FFFFFF)` for dark-mode fidelity.
 
 ---
 
-## 8. Charts and financial data
-
-- Remove decorative gradients from charts.
-- Use a consistent, restrained palette drawn from Lagoon, Steel Blue, Dusty Rose, Coral and other approved hues where contrast permits.
-- Preserve existing data, labels, formulas, tooltips, ranges and API bindings.
-- Ensure dark/light contrast and responsive sizing.
-- Values use consistent currency, sign, precision and tabular alignment.
-- Never animate financial values in a way that could imply live market changes.
-
-## 9. Motion
-
-Motion communicates state and feedback only.
-
-| Interaction | Target |
-|---|---:|
-| Hover/focus | 120–160ms |
-| Button press | 100–140ms |
-| Dropdown | 150–190ms |
-| Modal | 170–220ms |
-| Navigation transitions | 140–200ms |
-| Page entrance | 160–220ms |
-| Chart entrance | 400–650ms |
-
-- Easing: `cubic-bezier(0.2, 0.0, 0.15, 1)`
-- Respects `prefers-reduced-motion` (`motion.css` + Chart.js animation toggle).
-- Keyboard accessible skip link, `:focus-visible` outlines, `role="region" tabindex="0"` table wrappers, `aria-expanded` / `aria-pressed` / `aria-label` on controls, semantic `<th scope="col">`.
-- Color is never the sole indicator of profit/loss (`+`/`-` signs and arrow icons accompany values).
+## 4. Navigation & CSS Architecture
+- **Entry point:** `frontend/css/sharesync-ui.css` importing `design-system/{tokens,typography,base,layout,navigation,components,forms,tables,charts,motion,utilities}.css`.
+- **Page styles:** `frontend/css/pages/dashboard.css`, `frontend/css/pages/auth.css`.
+- **Legacy stylesheet:** `frontend/css/style.css` kept untouched for the 15 unmigrated pages.
+- **Two-tier horizontal header:**
+  - Row 1 (`.ss-topbar`, `64px`): ShareSync logo (`favicon.svg`), search (`#search`), theme toggle, real notifications (`#notifications`), profile menu.
+  - Row 2 (`.ss-subnav`, `48px`): `Overview`, `Portfolio`, `Transactions`, `Analytics`, `Investment Intel`, `Watchlist`, `Companies`, `Goals`, `Dividends`, `Reports`, plus `More` dropdown (`Simulator`, `Alerts`, `Learning Center`, `Activity Log`, `Settings`, role-gated `Admin Control`).
+- **Mobile:** Horizontal scroll strictly inside `.ss-subnav-scroll`; zero whole-page horizontal overflow.
 
 ---
 
-- Semantic HTML and accessible names.
-- Keyboard navigation and visible focus rings.
-- WCAG AA contrast for normal text and controls.
-- Proper labels and error association.
-- Touch targets sized for mobile.
-- Reduced-motion support.
-- Charts need text summaries or equivalent accessible data context.
-- Never rely on color alone for financial status.
-- Horizontal navigation must support keyboard traversal and visible focus.
-
-## 11. Implementation guardrails
-
-- Preserve the current frontend stack.
-- Preserve existing DOM IDs and JavaScript integration points unless migrated with a tested equivalent.
-- Do not alter backend APIs, DTOs, business logic, financial calculations or authorization.
-- No decorative gradients, glassmorphism, heavy blur, neon, generic AI dashboard patterns, vertical sidebar, emoji or photos.
-- Do not add dependencies unless the benefit is documented and the version is pinned.
-- Self-hosted WOFF2 files in `frontend/assets/fonts/` (`google-sans-latin-var.woff2`, `google-sans-bengali-var.woff2` for native `৳` Taka glyphs, and `OFL.txt` license).
-- Entry point stylesheet: `frontend/css/sharesync-ui.css` importing modular `frontend/css/design-system/*.css` (`tokens`, `typography`, `base`, `layout`, `navigation`, `components`, `forms`, `tables`, `charts`, `motion`, `utilities`) plus page styles `frontend/css/pages/dashboard.css` and `frontend/css/pages/auth.css`.
-- Legacy `frontend/css/style.css` remains untouched for the 15 unmigrated pages.
-- Real notifications panel in `frontend/js/shell.js` connects to `GET /api/notifications/summary?limit=10`, `PATCH /api/notifications/{id}/read`, and `PATCH /api/notifications/read-all` (falling back to an honest empty state when zero items exist).
-- Light theme is the default for new users (`sharesync_theme` falls back to `"light"` while preserving saved `"dark"` / `"system"` preferences).
+## 5. Motion & Accessibility
+- Hover/focus: `140ms`, buttons: `120ms`, dropdowns: `170ms`, modals: `190ms`, nav transitions: `160ms`, page entrance: `190ms`, chart entrance: `450ms`.
+- Respects `prefers-reduced-motion`; zero bounce or infinite animation.
+- Light theme is default for new users while preserving saved `"dark"` / `"system"` preferences.

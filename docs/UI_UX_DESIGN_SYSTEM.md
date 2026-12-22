@@ -1,9 +1,9 @@
 # ShareSync UI/UX Design System
 
-**Status:** Stage 1 foundation  
-**Design direction:** Light-first, calm financial workspace with a horizontal top navigation  
-**Typography:** Official Google Sans variable family  
-**Frontend:** HTML, CSS, Vanilla JavaScript, Bootstrap 5 and Chart.js
+**Status:** Stage 1 implemented (Dashboard, Login, Registration)
+**Design direction:** Light-first, calm financial workspace with a horizontal top navigation
+**Typography:** Official Google Sans variable family (self-hosted, SIL OFL 1.1)
+**Frontend:** HTML, CSS, Vanilla JavaScript, Bootstrap 5.3.8, Bootstrap Icons 1.13.1, and Chart.js 4.5.0
 
 ---
 
@@ -181,4 +181,8 @@ Motion communicates state and feedback only.
 - Do not alter backend APIs, DTOs, business logic, financial calculations or authorization.
 - No decorative gradients, glassmorphism, heavy blur, neon, generic AI dashboard patterns, vertical sidebar, emoji or photos.
 - Do not add dependencies unless the benefit is documented and the version is pinned.
-- Verify the real application in browser at desktop, tablet and mobile viewports.
+- Self-hosted WOFF2 files in `frontend/assets/fonts/` (`google-sans-latin-var.woff2`, `google-sans-bengali-var.woff2` for native `৳` Taka glyphs, and `OFL.txt` license).
+- Entry point stylesheet: `frontend/css/sharesync-ui.css` importing modular `frontend/css/design-system/*.css` (`tokens`, `typography`, `base`, `layout`, `navigation`, `components`, `forms`, `tables`, `charts`, `motion`, `utilities`) plus page styles `frontend/css/pages/dashboard.css` and `frontend/css/pages/auth.css`.
+- Legacy `frontend/css/style.css` remains untouched for the 15 unmigrated pages.
+- Real notifications panel in `frontend/js/shell.js` connects to `GET /api/notifications/summary?limit=10`, `PATCH /api/notifications/{id}/read`, and `PATCH /api/notifications/read-all` (falling back to an honest empty state when zero items exist).
+- Light theme is the default for new users (`sharesync_theme` falls back to `"light"` while preserving saved `"dark"` / `"system"` preferences).

@@ -1,8 +1,8 @@
 # ShareSync UI/UX Redesign Plan
 
-**Branch:** `feature/sharesync-saas-ui`  
-**Baseline:** `bc37518a9dcbc5fb7261d0af04f668eedb72be8c`  
-**Current documentation commit:** `844e99be351ffb5f14d46674edd7590447840115`  
+**Branch:** `feature/sharesync-saas-ui`
+**Baseline:** `bc37518a9dcbc5fb7261d0af04f668eedb72be8c`
+**Stage 1 status:** Implemented for `index.html`, `login.html`, `register.html` (two-tier horizontal top navigation, self-hosted Google Sans variable font + `OFL.txt`, real notifications API integration, light-first default, zero decorative gradients)
 **Frontend delivery model:** ASP.NET Core serves the `frontend/` directory as static files via `UseStaticFiles`.
 
 ## 1. Confirmed product design preferences

@@ -7920,6 +7920,12 @@ function renderBenchmarkChart(data) {
 
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
   const ctx = canvas.getContext("2d");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const portfolioStroke = isDark ? "#6FA5B7" : "#285F73";
+  const portfolioFill = isDark ? "rgba(111, 165, 183, 0.10)" : "rgba(40, 95, 115, 0.08)";
+  const benchStroke = isDark ? "#D19A74" : "#B77A53";
+  const axisText = isDark ? "#91A2A9" : "#5B6C73";
+  const gridColor = isDark ? "rgba(232, 238, 240, 0.08)" : "rgba(32, 41, 45, 0.08)";
 
   benchmarkComparisonChartInstance = new Chart(ctx, {
     type: "line",
@@ -7929,33 +7935,34 @@ function renderBenchmarkChart(data) {
         {
           label: `${data.portfolioName || "Portfolio"} Return (%)`,
           data: data.portfolioReturns,
-          borderColor: "#2563EB",
-          backgroundColor: isDark ? "rgba(37, 99, 235, 0.15)" : "rgba(37, 99, 235, 0.08)",
+          borderColor: portfolioStroke,
+          backgroundColor: portfolioFill,
           fill: true,
-          tension: 0.3,
-          borderWidth: 2.5,
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          pointBackgroundColor: "#2563EB"
+          tension: 0.25,
+          borderWidth: 2,
+          pointRadius: data.labels.length > 24 ? 0 : 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: portfolioStroke
         },
         {
           label: `${data.benchmarkCode || "Benchmark"} Return (%)`,
           data: data.benchmarkReturns,
-          borderColor: "#F59E0B",
+          borderColor: benchStroke,
           backgroundColor: "transparent",
           borderDash: [5, 5],
           fill: false,
-          tension: 0.3,
-          borderWidth: 2.5,
-          pointRadius: 3,
+          tension: 0.25,
+          borderWidth: 2,
+          pointRadius: data.labels.length > 24 ? 0 : 2.5,
           pointHoverRadius: 5,
-          pointBackgroundColor: "#F59E0B"
+          pointBackgroundColor: benchStroke
         }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: reduceMotion ? false : { duration: 260 },
       interaction: {
         mode: "index",
         intersect: false
@@ -7964,12 +7971,17 @@ function renderBenchmarkChart(data) {
         legend: {
           position: "top",
           labels: {
-            font: { size: 12 },
-            color: isDark ? "#CBD5E1" : "#475569",
+            font: { family: "Google Sans, sans-serif", size: 12 },
+            color: isDark ? "#B7C4C9" : "#53636A",
             usePointStyle: true
           }
         },
         tooltip: {
+          backgroundColor: isDark ? "#1D272B" : "#20292D",
+          titleColor: "#F4F5F3",
+          bodyColor: "#E8EEF0",
+          borderColor: isDark ? "#465D66" : "#34464D",
+          borderWidth: 1,
           callbacks: {
             label: context => {
               const datasetLabel = context.dataset.label || "";
@@ -7990,13 +8002,13 @@ function renderBenchmarkChart(data) {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: isDark ? "#94A3B8" : "#64748B", font: { size: 11 } }
+          ticks: { color: axisText, font: { family: "Google Sans, sans-serif", size: 11 } }
         },
         y: {
-          grid: { color: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.05)" },
+          grid: { color: gridColor },
           ticks: {
-            color: isDark ? "#94A3B8" : "#64748B",
-            font: { size: 11 },
+            color: axisText,
+            font: { family: "Google Sans, sans-serif", size: 11 },
             callback: value => `${value >= 0 ? "+" : ""}${value}%`
           }
         }
@@ -8396,11 +8408,9 @@ function renderAnalyticsPerformanceChart(chartDto) {
 
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
   const ctx = canvas.getContext("2d");
-
-  // Create gradient
-  const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-  gradient.addColorStop(0, isDark ? "rgba(37, 99, 235, 0.4)" : "rgba(37, 99, 235, 0.25)");
-  gradient.addColorStop(1, isDark ? "rgba(37, 99, 235, 0.0)" : "rgba(37, 99, 235, 0.0)");
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const strokeColor = isDark ? "#6FA5B7" : "#285F73";
+  const fillColor = isDark ? "rgba(111, 165, 183, 0.12)" : "rgba(40, 95, 115, 0.09)";
 
   const labels = chartDto.labels && chartDto.labels.length > 0 ? chartDto.labels : ["Today"];
   const values = chartDto.values && chartDto.values.length > 0 ? chartDto.values : [chartDto.endingValue || 0];
@@ -8413,20 +8423,21 @@ function renderAnalyticsPerformanceChart(chartDto) {
         {
           label: "Portfolio Value (BDT)",
           data: values,
-          borderColor: "#2563EB",
-          backgroundColor: gradient,
+          borderColor: strokeColor,
+          backgroundColor: fillColor,
           fill: true,
-          tension: 0.3,
-          borderWidth: 2.5,
-          pointRadius: values.length <= 15 ? 4 : 2,
-          pointBackgroundColor: "#2563EB",
-          pointHoverRadius: 6
+          tension: 0.25,
+          borderWidth: 2,
+          pointRadius: values.length <= 15 ? 3.5 : 0,
+          pointBackgroundColor: strokeColor,
+          pointHoverRadius: 5
         }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: reduceMotion ? false : { duration: 260 },
       interaction: {
         intersect: false,
         mode: "index"
@@ -8434,10 +8445,10 @@ function renderAnalyticsPerformanceChart(chartDto) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(255, 255, 255, 0.95)",
-          titleColor: isDark ? "#F8FAFC" : "#0F172A",
-          bodyColor: isDark ? "#CBD5E1" : "#334155",
-          borderColor: isDark ? "#334155" : "#E2E8F0",
+          backgroundColor: isDark ? "#1D272B" : "#20292D",
+          titleColor: "#F4F5F3",
+          bodyColor: "#E8EEF0",
+          borderColor: isDark ? "#465D66" : "#34464D",
           borderWidth: 1,
           padding: 10,
           callbacks: {
@@ -8449,14 +8460,14 @@ function renderAnalyticsPerformanceChart(chartDto) {
         x: {
           grid: { display: false },
           ticks: {
-            font: { size: 10 },
-            color: isDark ? "#94A3B8" : "#64748B",
+            font: { family: "Google Sans, sans-serif", size: 10.5 },
+            color: isDark ? "#91A2A9" : "#5B6C73",
             maxTicksLimit: 7
           }
         },
         y: {
           grid: {
-            color: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(226, 232, 240, 0.7)",
+            color: isDark ? "rgba(232, 238, 240, 0.08)" : "rgba(32, 41, 45, 0.08)",
             drawBorder: false
           },
           ticks: {
@@ -8492,6 +8503,12 @@ function renderAnalyticsSectorAllocation(sectors) {
         </tr>
       `).join("");
     }
+  }
+
+  // Render ECharts Sector Allocation Treemap when container is present
+  const sectorEChartEl = document.getElementById("analyticsSectorEChart");
+  if (sectorEChartEl && window.ShareSyncCharts && window.ShareSyncCharts.portfolio) {
+    window.ShareSyncCharts.portfolio.renderPortfolioAllocation(sectorEChartEl, sectors || [], { mode: "auto" });
   }
 
   const canvas = document.getElementById("analyticsSectorChart");
@@ -8548,6 +8565,16 @@ function renderAnalyticsSectorAllocation(sectors) {
 function renderAnalyticsCompanyAllocation(companies) {
   const badgeEl = document.getElementById("badgeCompanyCount");
   if (badgeEl) badgeEl.textContent = `${companies ? companies.length : 0} Companies`;
+
+  // Render ECharts Company Allocation Bars & Unrealized P/L Contribution Bars
+  const companyEChartEl = document.getElementById("analyticsCompanyEChart");
+  if (companyEChartEl && window.ShareSyncCharts && window.ShareSyncCharts.analytics) {
+    window.ShareSyncCharts.analytics.renderCompanyAllocationBars(companyEChartEl, companies || []);
+  }
+  const contribEChartEl = document.getElementById("analyticsContributionEChart");
+  if (contribEChartEl && window.ShareSyncCharts && window.ShareSyncCharts.analytics) {
+    window.ShareSyncCharts.analytics.renderHoldingContributionChart(contribEChartEl, companies || []);
+  }
 
   const tableBody = document.getElementById("analyticsCompanyTableBody");
   if (tableBody) {

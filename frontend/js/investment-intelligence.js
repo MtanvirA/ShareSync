@@ -273,19 +273,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const overallScore = d.score?.overallScore ?? 0;
     setText('resScore', Number(overallScore).toFixed(0));
     
-    let scoreColor = '#ef4444';
+    let scoreColor = 'var(--ss-loss)';
     let badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
     if (overallScore >= 75) {
-      scoreColor = '#10b981';
+      scoreColor = 'var(--ss-profit)';
       badgeClass = 'bg-success-subtle text-success border border-success-subtle';
     } else if (overallScore >= 60) {
-      scoreColor = '#06b6d4';
-      badgeClass = 'bg-info-subtle text-info border border-info-subtle';
+      scoreColor = 'var(--ss-primary)';
+      badgeClass = 'bg-secondary-subtle text-body border';
     } else if (overallScore >= 45) {
-      scoreColor = '#f59e0b';
-      badgeClass = 'bg-warning-subtle text-warning border border-warning-subtle';
-    } else if (overallScore >= 30) {
-      scoreColor = '#f97316';
+      scoreColor = 'var(--ss-warning)';
       badgeClass = 'bg-warning-subtle text-warning border border-warning-subtle';
     }
 
@@ -293,11 +290,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (scoreCircle) {
       scoreCircle.style.setProperty('--score-deg', `${(overallScore / 100) * 360}deg`);
       scoreCircle.style.setProperty('--score-color', scoreColor);
-      scoreCircle.style.boxShadow = `0 6px 25px ${scoreColor}25`;
     }
     const resClass = document.getElementById('resClass');
     if (resClass) {
-      resClass.innerHTML = `<span class="badge ${badgeClass} fs-6 px-3 py-2 rounded-pill shadow-sm">${d.score?.classification || ''}</span>`;
+      resClass.innerHTML = `<span class="badge ${badgeClass} px-3 py-1 rounded-pill">${d.score?.classification || ''}</span>`;
     }
 
     // 3. Component Scores
@@ -444,7 +440,51 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCharts(ch);
   }
 
+  let lastFilteredChartData = [];
+
+  // Re-initialize/resize ECharts cleanly whenever a hidden Bootstrap tab becomes visible
+  document.querySelectorAll('#chartTabs button[data-bs-toggle="tab"]').forEach(tabBtn => {
+    tabBtn.addEventListener('shown.bs.tab', () => {
+      if (lastFilteredChartData.length > 0) {
+        renderCharts(lastFilteredChartData);
+      }
+    });
+  });
+
   function renderCharts(chRaw) {
+    lastFilteredChartData = Array.isArray(chRaw) ? chRaw : [];
+
+    let ch = lastFilteredChartData;
+    if (ch.length === 0) return;
+
+    const max = 350;
+    if (ch.length > max) {
+      const step = Math.ceil(ch.length / max);
+      ch = ch.filter((_, i) => i % step === 0);
+    }
+
+    // Use ECharts 6.1.0 reusable analytics module (Graphite & Atlantic)
+    const iiPriceEl = document.getElementById('iiPriceEChart');
+    const iiMaEl = document.getElementById('iiMaEChart');
+    const iiDrawEl = document.getElementById('iiDrawdownEChart');
+    if (window.ShareSyncCharts && window.ShareSyncCharts.analytics && (iiPriceEl || iiMaEl || iiDrawEl)) {
+      if (iiPriceEl) {
+        window.ShareSyncCharts.analytics.renderIntelPriceChart(iiPriceEl, ch);
+      }
+      if (iiMaEl) {
+        const maRes = window.ShareSyncCharts.analytics.renderIntelMovingAverageChart(iiMaEl, ch);
+        const maWarning = document.getElementById('maWarning');
+        if (maWarning) {
+          if (maRes && !maRes.hasMa) maWarning.classList.remove('d-none');
+          else maWarning.classList.add('d-none');
+        }
+      }
+      if (iiDrawEl) {
+        window.ShareSyncCharts.analytics.renderIntelDrawdownChart(iiDrawEl, ch);
+      }
+      return;
+    }
+
     if (priceChartInst) {
       priceChartInst.destroy();
       priceChartInst = null;
@@ -457,15 +497,6 @@ document.addEventListener('DOMContentLoaded', () => {
       drawChartInst.destroy();
       drawChartInst = null;
     }
-
-    let ch = chRaw || [];
-    if (!Array.isArray(ch) || ch.length === 0) return;
-
-    const max = 350;
-    if (ch.length > max) {
-      const step = Math.ceil(ch.length / max);
-      ch = ch.filter((_, i) => i % step === 0);
-    }
     const labels = ch.map(x => x.date);
     const close = ch.map(x => x.close);
     const ma50 = ch.map(x => x.ma50);
@@ -473,13 +504,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const draw = ch.map(x => x.drawdown);
 
     const isUp = close.length >= 2 ? (close[close.length - 1] >= close[0]) : true;
-    const strokeColor = isUp ? '#10b981' : '#ef4444';
-    const fillColor = isUp ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)';
+    const strokeColor = isUp ? '#147A63' : '#B24B50';
+    const fillColor = isUp ? 'rgba(20, 122, 99, 0.08)' : 'rgba(178, 75, 80, 0.08)';
 
     if (window.Chart) {
-      Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--color-text').trim() || '#333';
-      Chart.defaults.borderColor = 'rgba(150,150,150,0.1)';
-      Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+      Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--ss-ink').trim() || '#20292D';
+      Chart.defaults.borderColor = 'rgba(32, 41, 45, 0.08)';
+      Chart.defaults.font.family = "'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif";
     }
 
     const priceCanvas = document.getElementById('priceChart');

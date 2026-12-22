@@ -1,1052 +1,626 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ShareSync - Advanced Portfolio Analytics, Risk Concentration, and Financial Attribution">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ShareSync - Portfolio Analytics, Risk Concentration, and Return Attribution" />
     <title>ShareSync | Portfolio Analytics</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
-    <!-- Theme initialization -->
     <script>
       (function () {
         var saved = localStorage.getItem("sharesync_theme");
-        var prefDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var theme = saved === "dark" || (saved === "system" && prefDark) || (!saved && prefDark) ? "dark" : "light";
+        var theme = saved === "dark" ? "dark" : saved === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.setAttribute("data-bs-theme", theme);
       })();
     </script>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/sharesync-ui.css?v=ga2" />
+    <link rel="stylesheet" href="css/pages/analytics.css?v=ga2" />
+  </head>
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <body>
+    <a class="ss-skip-link" href="#mainContent">Skip to main content</a>
 
-    <!-- ShareSync CSS -->
-    <link rel="stylesheet" href="css/style.css">
-
-    <style>
-      .analytics-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: 14px;
-        padding: 20px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-      }
-      .analytics-card:hover {
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
-      }
-      .metric-label {
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--color-text-secondary);
-        margin-bottom: 6px;
-      }
-      .metric-value {
-        font-size: 26px;
-        font-weight: 700;
-        color: var(--color-text);
-        line-height: 1.1;
-      }
-      .metric-sub {
-        font-size: 13px;
-        color: var(--color-text-muted);
-        margin-top: 6px;
-      }
-      .hhi-gauge-bar {
-        height: 10px;
-        border-radius: 5px;
-        background: var(--color-surface-soft);
-        border: 1px solid var(--color-border);
-        overflow: hidden;
-        position: relative;
-      }
-      .hhi-gauge-fill {
-        height: 100%;
-        border-radius: 5px;
-        transition: width 0.6s ease;
-      }
-      .concentration-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-      }
-      .chart-container-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: 14px;
-        padding: 20px;
-        height: 100%;
-      }
-      .perf-pill-btn {
-        border: 1px solid var(--color-border);
-        background: var(--color-surface-soft);
-        color: var(--color-text-secondary);
-        font-size: 12px;
-        font-weight: 600;
-        padding: 4px 12px;
-        border-radius: 8px;
-        transition: all 0.15s ease;
-      }
-      .perf-pill-btn:hover {
-        background: var(--color-primary-soft);
-        color: var(--color-text);
-      }
-      .perf-pill-btn.active {
-        background: var(--color-accent) !important;
-        color: #ffffff !important;
-        border-color: var(--color-accent) !important;
-      }
-      .top-holding-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 12px;
-        background: var(--color-surface-soft);
-        border: 1px solid var(--color-border);
-        border-radius: 8px;
-        transition: background 0.15s ease;
-      }
-      .top-holding-item:hover {
-        background: var(--color-surface);
-      }
-      .top-holding-rank {
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: var(--color-primary-soft);
-        color: var(--color-accent);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 11px;
-        font-weight: 700;
-        flex-shrink: 0;
-      }
-      .risk-section-header {
-        border-bottom: 2px solid var(--color-border);
-        padding-bottom: 12px;
-        margin-bottom: 20px;
-      }
-    </style>
-</head>
-
-<body>
-
-    <!-- =====================================
-         TOP BAR
-    ====================================== -->
-    <header class="topbar">
-        <div class="container-fluid px-4">
-            <div class="d-flex align-items-center justify-content-between">
-                <a href="index.html" class="brand text-decoration-none">
-                    <span class="brand-mark">S</span>
-                    <span class="brand-name">Share<span>Sync</span></span>
-                </a>
-          <!-- Global Search (Feature 8) -->
-          <div class="global-search-container position-relative mx-3 flex-grow-1 d-none d-md-block" style="max-width: 420px;">
-            <div class="input-group input-group-sm">
-              <span class="input-group-text bg-body-tertiary border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: var(--color-border);">
-                <i class="bi bi-search"></i>
-              </span>
-              <input
-                type="text"
-                class="form-control bg-body-tertiary border-start-0 ps-0 text-body"
-                id="globalSearchInput"
-                placeholder="Search companies, tickers, sectors, portfolios..."
-                aria-label="Search ShareSync"
-                autocomplete="off"
-                style="border-radius: 0 8px 8px 0; border-color: var(--color-border); font-size: 13px;"
-              />
-              <button
-                class="btn btn-sm btn-link text-muted position-absolute end-0 top-50 translate-middle-y d-none pe-2 text-decoration-none"
-                id="clearGlobalSearchBtn"
-                type="button"
-                style="z-index: 5;"
-                aria-label="Clear search"
-              >
-                <i class="bi bi-x-circle-fill"></i>
-              </button>
-            </div>
-
-            <!-- Search Dropdown Results -->
-            <div class="global-search-dropdown shadow-lg border rounded-3 p-0 d-none" id="globalSearchDropdown" style="position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--color-surface); z-index: 1050; max-height: 480px; overflow-y: auto;">
-              <div id="globalSearchResults"></div>
-            </div>
-          </div>
-
-
-                <div class="d-flex align-items-center gap-2">
-                    <button class="icon-button theme-toggle-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
-                        <i class="bi bi-moon-stars"></i>
-                    </button>
-
-                    <!-- Notifications Center -->
-                    <div class="header-dropdown-wrapper position-relative">
-                        <button class="icon-button position-relative" id="notificationBtn" title="Notifications" aria-label="Notifications" aria-expanded="false">
-                            <i class="bi bi-bell"></i>
-                            <span class="notification-badge" id="notificationBadge"></span>
-                        </button>
-
-                        <div class="header-dropdown notification-dropdown" id="notificationDropdown">
-                            <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
-                                <h6 class="mb-0 fw-semibold" style="font-size: 14px;">Notifications</h6>
-                                <span class="badge bg-primary-subtle text-primary border" style="font-size: 11px;">System</span>
-                            </div>
-                            <div class="notification-list p-2">
-                                <div class="p-3 text-center text-muted" style="font-size: 12px;">No unread alerts.</div>
-                            </div>
-                        </div>
-                    </div>
-
-                                <!-- Profile Menu -->
-            <div class="header-dropdown-wrapper position-relative ms-2">
-              <div class="profile" id="headerProfileBtn" role="button" tabindex="0" aria-expanded="false" title="Account Menu">
-                <div class="profile-avatar" id="headerAvatar">T</div>
-
-                <div class="profile-info d-none d-md-block">
-                  <span class="profile-name" id="headerUserName"> Investor </span>
-
-                  <span class="profile-role"> Investor </span>
-                </div>
-
-                <i class="bi bi-chevron-down profile-arrow"></i>
-              </div>
-
-              <div class="header-dropdown profile-dropdown" id="profileDropdown">
-                <div class="p-3 border-bottom">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="profile-avatar flex-shrink-0" id="dropdownAvatar" style="width: 42px; height: 42px; font-size: 17px;">T</div>
-                    <div style="min-width: 0;">
-                      <div class="fw-semibold text-truncate" id="dropdownUserName" style="font-size: 14px;">Investor</div>
-                      <div class="text-muted text-truncate" id="dropdownUserEmail" style="font-size: 12px;">investor@sharesync.com</div>
-                    </div>
-                  </div>
-                  <div class="mt-2">
-                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-0" style="font-size: 11px;" id="dropdownUserRole">INVESTOR</span>
-                  </div>
-                </div>
-
-                <div class="py-2 border-bottom">
-                  <a href="settings.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2">
-                    <i class="bi bi-person"></i>
-                    <span>My Profile & Settings</span>
-                  </a>
-                  <a href="portfolio.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2">
-                    <i class="bi bi-pie-chart"></i>
-                    <span>My Portfolios</span>
-                  </a>
-                  <a href="transactions.html" class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2">
-                    <i class="bi bi-receipt"></i>
-                    <span>Transaction History</span>
-                  </a>
-                </div>
-
-                <div class="p-2 border-bottom">
-                  <div class="d-flex align-items-center justify-content-between px-2 py-1">
-                    <span class="text-muted d-flex align-items-center gap-2" style="font-size: 13px;">
-                      <i class="bi bi-moon-stars" style="font-size: 14px;"></i> Dark Mode
-                    </span>
-                    <div class="form-check form-switch m-0 p-0" style="min-height: auto;">
-                      <input class="form-check-input ms-0" type="checkbox" role="switch" id="dropdownThemeSwitch" style="cursor: pointer;">
-                    </div>
-                  </div>
-                </div>
-
-                <div class="p-2">
-                  <button class="dropdown-item-link px-3 py-2 d-flex align-items-center gap-2 w-100 border-0 bg-transparent text-danger" id="dropdownLogoutBtn">
-                    <i class="bi bi-box-arrow-right text-danger"></i>
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- =====================================
-         APPLICATION LAYOUT
-    ====================================== -->
-    <div class="app-layout">
-
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div class="sidebar-section">
-                <p class="sidebar-label">Workspace</p>
-                <nav class="sidebar-nav">
-                    <a href="index.html" class="sidebar-link">
-                        <i class="bi bi-grid-1x2-fill"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="portfolio.html" class="sidebar-link">
-                        <i class="bi bi-briefcase"></i>
-                        <span>Portfolio</span>
-                    </a>
-                                <a href="investment-intelligence.html" class="sidebar-link">
-              <i class="bi bi-graph-up-arrow"></i>
-              <span>Investment Intel</span>
+    <div class="ss-shell">
+      <div class="ss-header-sticky">
+        <header class="ss-topbar" aria-label="Primary utility bar">
+          <div class="ss-topbar-inner">
+            <a href="index.html" class="ss-brand" aria-label="ShareSync Home">
+              <img src="favicon.svg" alt="" width="28" height="28" />
+              <span class="ss-brand-name">Share<span>Sync</span></span>
             </a>
 
-<a href="analytics.html" class="sidebar-link active">
-                        <i class="bi bi-pie-chart-fill"></i>
-                        <span>Analytics</span>
-                    </a>
-                    <a href="simulator.html" class="sidebar-link">
-                        <i class="bi bi-cpu"></i>
-                        <span>Simulator</span>
-                    </a>
-                    <a href="goals.html" class="sidebar-link">
-                        <i class="bi bi-bullseye"></i>
-                        <span>Goals</span>
-                    </a>
-                    <a href="transactions.html" class="sidebar-link">
-                        <i class="bi bi-arrow-left-right"></i>
-                        <span>Transactions</span>
-                    </a>
-                    <a href="watchlist.html" class="sidebar-link">
-                        <i class="bi bi-bookmark"></i>
-                        <span>Watchlist</span>
-                    </a>
-                    <a href="alerts.html" class="sidebar-link">
-                        <i class="bi bi-bell"></i>
-                        <span>Alerts</span>
-                    </a>
-                    <a href="dividends.html" class="sidebar-link">
-                        <i class="bi bi-cash-stack"></i>
-                        <span>Dividends</span>
-                    </a>
-                    <a href="reports.html" class="sidebar-link">
-                        <i class="bi bi-bar-chart-line"></i>
-                        <span>Reports</span>
-                    </a>
-
-                    <!-- Compact More Dropdown -->
-                    <div class="dropdown d-inline-block position-relative" id="navMoreDropdown">
-                      <button
-                        class="sidebar-link dropdown-toggle bg-transparent border-0"
-                        type="button"
-                        id="moreNavDropdownBtn"
-                        data-bs-toggle="dropdown"
-                        data-bs-popper-config='{"strategy":"fixed"}'
-                        aria-expanded="false"
-                      >
-                        <i class="bi bi-three-dots"></i>
-                        <span>More</span>
-                      </button>
-                      <ul class="dropdown-menu dropdown-menu-end shadow border" aria-labelledby="moreNavDropdownBtn" style="min-width: 210px; font-size: 13px; z-index: 1060;">
-                        <li>
-                          <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="learning-center.html" id="navLearningCenterLink">
-                            <i class="bi bi-mortarboard-fill text-primary"></i>
-                            <span>Learn &amp; Formulas</span>
-                          </a>
-                        </li>
-                        <li>
-                          <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="activity.html" id="navActivityLink">
-                            <i class="bi bi-clock-history"></i>
-                            <span>Activity Log</span>
-                          </a>
-                        </li>
-                        <li class="admin-only-nav"><hr class="dropdown-divider my-1"></li>
-                        <li class="admin-only-nav">
-                          <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger fw-semibold admin-only-nav" href="admin.html" id="adminNavTabLink">
-                            <i class="bi bi-shield-lock-fill text-danger"></i>
-                            <span>Admin Control</span>
-                          </a>
-                        </li>
-                      </ul>
-                    </div>
-                </nav>
+            <div class="ss-search-wrap" role="search">
+              <i class="bi bi-search ss-search-icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                class="ss-search-input"
+                id="globalSearchInput"
+                placeholder="Search companies, tickers, sectors..."
+                aria-label="Search ShareSync"
+                autocomplete="off"
+              />
+              <button type="button" class="ss-search-clear d-none" id="clearGlobalSearchBtn" aria-label="Clear search">
+                <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+              </button>
+              <div class="ss-search-dropdown d-none" id="globalSearchDropdown">
+                <div id="globalSearchResults"></div>
+              </div>
             </div>
 
-            <div class="sidebar-section sidebar-bottom">
-                <p class="sidebar-label">Account</p>
-                <nav class="sidebar-nav">
-                    <a href="settings.html" class="sidebar-link">
-                        <i class="bi bi-gear"></i>
-                        <span>Settings</span>
-                    </a>
-                </nav>
-            </div>
-        </aside>
+            <div class="ss-topbar-right">
+              <button type="button" class="ss-icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle Light / Dark Mode">
+                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+              </button>
 
-        <!-- MAIN CONTENT AREA -->
-        <main class="main-content">
-            <div class="content-container">
-
-                <!-- Breadcrumb & Header Controls -->
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-                    <div>
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb mb-1" style="font-size: 13px;">
-                                <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none">Home</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Portfolio Analytics</li>
-                            </ol>
-                        </nav>
-                        <h3 class="fw-bold mb-0" style="color: var(--color-text);">Portfolio Analytics</h3>
-                        <p class="text-muted mb-0" style="font-size: 13px;">
-                            Advanced portfolio return attribution, risk concentration metrics, and historical performance tracking.
-                        </p>
-                    </div>
-
-                    <!-- Portfolio Switcher & Period Filter -->
+              <div class="ss-dropdown-wrap">
+                <button type="button" class="ss-icon-btn" id="notificationBtn" title="Notifications" aria-label="Notifications" aria-expanded="false" aria-controls="notificationDropdown">
+                  <i class="bi bi-bell" aria-hidden="true"></i>
+                  <span class="notification-badge" id="notificationBadge" hidden></span>
+                </button>
+                <div class="header-dropdown notification-dropdown" id="notificationDropdown" role="region" aria-label="Notifications">
+                  <div class="ss-dropdown-head">
                     <div class="d-flex align-items-center gap-2">
-                        <div class="d-flex align-items-center gap-1">
-                            <label for="analyticsPortfolioSelect" class="form-label mb-0 text-muted fw-semibold small d-none d-sm-inline">Portfolio:</label>
-                            <select id="analyticsPortfolioSelect" class="form-select form-select-sm" style="min-width: 210px; font-weight: 500;">
-                                <option value="">Consolidated (All Portfolios)</option>
-                            </select>
-                        </div>
-                        <button id="analyticsRefreshBtn" class="btn btn-sm btn-outline-secondary" title="Refresh Analytics Data">
-                            <i class="bi bi-arrow-clockwise"></i>
-                        </button>
+                      <h6>Notifications</h6>
+                      <span class="ss-badge ss-badge-neutral" id="notificationCountBadge" hidden></span>
                     </div>
+                    <button type="button" class="ss-btn-quiet px-2 py-1" style="font-size: 12px; height: auto;" id="markAllNotificationsReadBtn" hidden>Mark all read</button>
+                  </div>
+                  <div class="notification-list" id="notificationList">
+                    <div class="ss-empty-state py-4">Loading notifications…</div>
+                  </div>
+                  <div class="p-2 text-center border-top">
+                    <a href="alerts.html" class="ss-view-link">View alerts <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                  </div>
                 </div>
+              </div>
 
-                <!-- LOADING STATE -->
-                <div id="analyticsLoadingState" class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
-                        <span class="visually-hidden">Loading analytics...</span>
+              <div class="ss-dropdown-wrap">
+                <button type="button" class="ss-profile-btn" id="headerProfileBtn" aria-expanded="false" aria-controls="profileDropdown" aria-label="Account menu">
+                  <span class="ss-avatar" id="headerAvatar">I</span>
+                  <span class="ss-profile-name" id="headerUserName">Investor</span>
+                  <i class="bi bi-chevron-down ss-profile-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="header-dropdown profile-dropdown" id="profileDropdown" role="menu">
+                  <div class="p-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="ss-avatar ss-avatar-lg" id="dropdownAvatar">I</span>
+                      <div style="min-width: 0;">
+                        <div class="fw-semibold text-truncate" id="dropdownUserName" style="font-size: 13.5px; color: var(--ss-ink);">Investor</div>
+                        <div class="text-muted text-truncate" id="dropdownUserEmail" style="font-size: 12px;">investor@sharesync.com</div>
+                      </div>
                     </div>
-                    <p class="mt-3 text-muted fw-medium">Calculating portfolio analytics and risk metrics...</p>
+                    <div class="mt-2"><span class="ss-badge ss-badge-neutral" id="dropdownUserRole">INVESTOR</span></div>
+                  </div>
+                  <div class="py-1 border-bottom">
+                    <a href="settings.html" class="ss-dropdown-item" role="menuitem"><i class="bi bi-person" aria-hidden="true"></i><span>Profile &amp; Settings</span></a>
+                    <a href="portfolio.html" class="ss-dropdown-item" role="menuitem"><i class="bi bi-briefcase" aria-hidden="true"></i><span>My Portfolios</span></a>
+                    <a href="transactions.html" class="ss-dropdown-item" role="menuitem"><i class="bi bi-receipt" aria-hidden="true"></i><span>Transaction History</span></a>
+                  </div>
+                  <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between">
+                    <span class="d-inline-flex align-items-center gap-2" style="font-size: 13px; color: var(--ss-text-secondary);">
+                      <i class="bi bi-moon-stars" aria-hidden="true"></i> Dark mode
+                    </span>
+                    <div class="form-check form-switch m-0 p-0" style="min-height: auto;">
+                      <input class="form-check-input ms-0" type="checkbox" role="switch" id="dropdownThemeSwitch" aria-label="Toggle dark mode" />
+                    </div>
+                  </div>
+                  <div class="py-1">
+                    <button type="button" class="ss-dropdown-item is-danger" id="dropdownLogoutBtn" role="menuitem"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span></button>
+                  </div>
                 </div>
-
-                <!-- ERROR STATE -->
-                <div id="analyticsErrorState" class="alert alert-danger d-none my-4 shadow-sm" role="alert">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <h6 class="alert-heading fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i>Unable to Load Analytics</h6>
-                            <p class="mb-0 small" id="analyticsErrorMessage">An error occurred while loading portfolio metrics.</p>
-                        </div>
-                        <button id="analyticsRetryBtn" class="btn btn-sm btn-outline-danger">Try Again</button>
-                    </div>
-                </div>
-
-                <!-- EMPTY STATE -->
-                <div id="analyticsEmptyState" class="analytics-card text-center py-5 d-none my-4">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-3" style="background: rgba(37, 99, 235, 0.1); color: var(--color-accent);">
-                        <i class="bi bi-pie-chart" style="font-size: 2.5rem;"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2">No Holdings in Selected Portfolio</h5>
-                    <p class="text-muted mx-auto mb-4" style="max-width: 480px; font-size: 14px;">
-                        To generate comprehensive analytics, sector distribution, and performance curves, record BUY transactions in this portfolio.
-                    </p>
-                    <a href="transactions.html?type=BUY" class="btn btn-primary btn-sm px-3">
-                        <i class="bi bi-plus-circle me-1"></i> Record Buy Transaction
-                    </a>
-                </div>
-
-                <!-- ANALYTICS CONTENT CONTAINER -->
-                <div id="analyticsContent" class="d-none">
-
-                    <!-- ==========================================
-                         WEB FEATURE 3: PORTFOLIO RISK & DIVERSIFICATION
-                    =========================================== -->
-                    <div class="risk-section-header d-flex flex-wrap align-items-center justify-content-between gap-3">
-                        <div>
-                            <span class="text-uppercase fw-bold text-primary" style="font-size: 11px; letter-spacing: 1px;">ANALYTICS & CONCENTRATION</span>
-                            <h4 class="fw-bold mb-0" style="color: var(--color-text);">PORTFOLIO RISK & DIVERSIFICATION</h4>
-                            <p class="text-muted mb-0" style="font-size: 13px;">
-                                Analytical concentration metrics and diversification assessment across holdings and economic sectors.
-                            </p>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span id="riskConcentrationBadge" class="concentration-pill bg-success-subtle text-success border border-success-subtle">
-                                <i class="bi bi-shield-check"></i> Diversified
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 4 Risk & Diversification KPI Cards -->
-                    <div class="row g-3 mb-4">
-                        <!-- Total Holdings -->
-                        <div class="col-xl-3 col-sm-6">
-                            <div class="analytics-card h-100">
-                                <div class="metric-label">Total Holdings</div>
-                                <div class="metric-value text-primary" id="riskTotalHoldings">0</div>
-                                <div class="metric-sub">
-                                    Across <span class="fw-semibold text-body" id="riskTotalSectors">0</span> distinct sectors
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Largest Holding -->
-                        <div class="col-xl-3 col-sm-6">
-                            <div class="analytics-card h-100">
-                                <div class="metric-label">Largest Holding</div>
-                                <div class="metric-value text-body" id="riskLargestHolding">0.00%</div>
-                                <div class="metric-sub text-truncate">
-                                    Lead: <span class="fw-semibold text-primary" id="riskLargestHoldingTicker">—</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Largest Sector -->
-                        <div class="col-xl-3 col-sm-6">
-                            <div class="analytics-card h-100">
-                                <div class="metric-label">Largest Sector</div>
-                                <div class="metric-value text-body" id="riskLargestSector">0.00%</div>
-                                <div class="metric-sub text-truncate">
-                                    Dominant: <span class="fw-semibold text-body" id="riskLargestSectorName">—</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Diversification Score -->
-                        <div class="col-xl-3 col-sm-6">
-                            <div class="analytics-card h-100" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(37, 99, 235, 0.05)); border-color: rgba(16, 185, 129, 0.2);">
-                                <div class="metric-label text-success">Diversification Score</div>
-                                <div class="metric-value text-success" id="riskDiversificationScore">0%</div>
-                                <div class="metric-sub">
-                                    Status: <span class="fw-semibold text-body" id="riskDiversificationStatus">Diversified</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Company Allocation [Chart] | Sector Allocation [Chart] | Top Holdings List -->
-                    <div class="row g-3 mb-4">
-                        <!-- Company Allocation [Chart] -->
-                        <div class="col-lg-4 col-md-6">
-                            <div class="chart-container-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <h6 class="fw-bold mb-0">Company Allocation</h6>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="badgeCompanyAllocationCount">0 Companies</span>
-                                </div>
-                                <div style="position: relative; height: 210px; width: 100%;">
-                                    <canvas id="riskCompanyChart"></canvas>
-                                </div>
-                                <div class="text-center mt-2">
-                                    <small class="text-muted" style="font-size: 11px;">Relative weight of equity holdings in portfolio</small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Sector Allocation [Chart] -->
-                        <div class="col-lg-4 col-md-6">
-                            <div class="chart-container-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <h6 class="fw-bold mb-0">Sector Allocation</h6>
-                                    <span class="badge bg-secondary-subtle text-secondary border" id="badgeSectorAllocationCount">0 Sectors</span>
-                                </div>
-                                <div style="position: relative; height: 210px; width: 100%;">
-                                    <canvas id="riskSectorChart"></canvas>
-                                </div>
-                                <div class="text-center mt-2">
-                                    <small class="text-muted" style="font-size: 11px;">Diversification across economic sectors</small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Top Holdings Ranked List -->
-                        <div class="col-lg-4 col-md-12">
-                            <div class="chart-container-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <h6 class="fw-bold mb-0">Top Holdings</h6>
-                                    <span class="badge bg-secondary-subtle text-secondary border" style="font-size: 11px;">Ranked by Weight</span>
-                                </div>
-                                <div class="table-responsive" style="max-height: 240px; overflow-y: auto;">
-                                    <div id="riskTopHoldingsList" class="d-flex flex-column gap-2">
-                                        <!-- Dynamic: 1. Company A 21.4%, 2. Company B 16.8%, etc. -->
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         PORTFOLIO VALUATION & RETURN ATTRIBUTION
-                    =========================================== -->
-                    <div class="d-flex align-items-center justify-content-between mb-3 mt-4">
-                        <h6 class="fw-bold text-uppercase text-muted mb-0" style="font-size: 12px; letter-spacing: 0.5px;">Portfolio Valuation & Return Attribution</h6>
-                    </div>
-                    <div class="row g-3 mb-4">
-                        <!-- Portfolio Value -->
-                        <div class="col-xl col-md-4 col-sm-6">
-                            <div class="analytics-card h-100">
-                                <div class="metric-label">Current Portfolio Value</div>
-                                <div class="metric-value text-primary" id="kpiPortfolioValue">৳0.00</div>
-                                <div class="metric-sub">
-                                    Invested: <span class="fw-semibold text-body" id="kpiInvestedCapital">৳0.00</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Unrealized P/L -->
-                        <div class="col-xl col-md-4 col-sm-6">
-                            <div class="analytics-card h-100">
-                                <div class="metric-label">Unrealized P/L</div>
-                                <div class="metric-value" id="kpiUnrealizedPL">৳0.00</div>
-                                <div class="metric-sub">
-                                    Return: <span class="badge" id="kpiUnrealizedReturnBadge">0.00%</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Realized P/L -->
-                        <div class="col-xl col-md-4 col-sm-6">
-                            <div class="analytics-card h-100">
-                                <div class="metric-label">Realized P/L</div>
-                                <div class="metric-value" id="kpiRealizedPL">৳0.00</div>
-                                <div class="metric-sub">
-                                    From closed SELL orders
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Dividend Income -->
-                        <div class="col-xl col-md-6 col-sm-6">
-                            <div class="analytics-card h-100">
-                                <div class="metric-label">Dividend Income</div>
-                                <div class="metric-value text-success" id="kpiDividendIncome">৳0.00</div>
-                                <div class="metric-sub">
-                                    Dividend Yield: <span class="fw-semibold text-body" id="kpiDividendYield">0.00%</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Total Return (Nominal) -->
-                        <div class="col-xl col-md-6 col-sm-12">
-                            <div class="analytics-card h-100" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(124, 58, 237, 0.05)); border-color: rgba(37, 99, 235, 0.2);">
-                                <div class="metric-label text-primary">Total Economic Return</div>
-                                <div class="metric-value" id="kpiTotalReturn">৳0.00</div>
-                                <div class="metric-sub">
-                                    Nominal Return: <span class="badge" id="kpiTotalReturnBadge">0.00%</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Real Return (Inflation-Adjusted) -->
-                        <div class="col-xl col-md-6 col-sm-12">
-                            <div class="analytics-card h-100" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(5, 150, 105, 0.06)); border-color: rgba(16, 185, 129, 0.25);">
-                                <div class="metric-label text-success"><i class="bi bi-shield-check me-1"></i>Real Return (Purchasing Power)</div>
-                                <div class="metric-value text-success" id="kpiRealReturn">৳0.00</div>
-                                <div class="metric-sub">
-                                    Real Return: <span class="badge bg-success-subtle text-success border border-success-subtle" id="kpiRealReturnBadge">0.00%</span>
-                                    <small class="text-muted d-block mt-1" id="kpiInflationDetail">Inflation: 0.0%</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         ROW 2: RISK & CONCENTRATION + HISTORICAL PERFORMANCE
-                    =========================================== -->
-                    <div class="row g-3 mb-4">
-                        <!-- Concentration & Risk Card -->
-                        <div class="col-lg-5">
-                            <div class="chart-container-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <div>
-                                        <h6 class="fw-bold mb-0">Risk & Portfolio Concentration</h6>
-                                        <small class="text-muted">Herfindahl-Hirschman Index (HHI) analysis</small>
-                                    </div>
-                                    <span id="concentrationBadge" class="concentration-pill bg-success-subtle text-success border border-success-subtle">
-                                        <i class="bi bi-shield-check"></i> Diversified
-                                    </span>
-                                </div>
-
-                                <!-- HHI Score Display -->
-                                <div class="p-3 rounded mb-3" style="background: var(--color-surface-soft); border: 1px solid var(--color-border);">
-                                    <div class="d-flex justify-content-between align-items-baseline mb-1">
-                                        <span class="text-muted small fw-semibold">HHI Concentration Score</span>
-                                        <span class="fw-bold fs-5" id="hhiScoreText">0</span>
-                                    </div>
-                                    <div class="hhi-gauge-bar mb-2">
-                                        <div id="hhiBarFill" class="hhi-gauge-fill bg-success" style="width: 10%;"></div>
-                                    </div>
-                                    <div class="d-flex justify-content-between text-muted" style="font-size: 10px;">
-                                        <span>0 (Diversified)</span>
-                                        <span>1500 (Moderate)</span>
-                                        <span>2500+ (Concentrated)</span>
-                                    </div>
-                                </div>
-
-                                <!-- Concentration Breakdown Grid -->
-                                <div class="row g-2 mb-3">
-                                    <div class="col-4">
-                                        <div class="p-2 border rounded text-center">
-                                            <div class="text-muted" style="font-size: 11px;">Top Holding</div>
-                                            <div class="fw-bold text-body" id="metricTop1Weight">0.00%</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="p-2 border rounded text-center">
-                                            <div class="text-muted" style="font-size: 11px;">Top 3 Holdings</div>
-                                            <div class="fw-bold text-body" id="metricTop3Weight">0.00%</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="p-2 border rounded text-center">
-                                            <div class="text-muted" style="font-size: 11px;">Top 5 Holdings</div>
-                                            <div class="fw-bold text-body" id="metricTop5Weight">0.00%</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Count stats -->
-                                <div class="d-flex justify-content-between small text-muted border-top pt-2">
-                                    <span>Active Positions: <strong class="text-body" id="statHoldingsCount">0</strong></span>
-                                    <span>Diversified Across: <strong class="text-body" id="statSectorsCount">0</strong> Sectors</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Historical Portfolio Performance Card -->
-                        <div class="col-lg-7">
-                            <div class="chart-container-card">
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                    <div>
-                                        <h6 class="fw-bold mb-0">Historical Portfolio Performance</h6>
-                                        <small class="text-muted">Net portfolio valuation curve over time</small>
-                                    </div>
-
-                                    <!-- Timeframe Filters -->
-                                    <div class="d-flex align-items-center gap-1" id="analyticsTimeframeButtons">
-                                        <button type="button" class="perf-pill-btn" data-period="1M">1M</button>
-                                        <button type="button" class="perf-pill-btn" data-period="3M">3M</button>
-                                        <button type="button" class="perf-pill-btn" data-period="6M">6M</button>
-                                        <button type="button" class="perf-pill-btn" data-period="1Y">1Y</button>
-                                        <button type="button" class="perf-pill-btn active" data-period="ALL">ALL</button>
-                                    </div>
-                                </div>
-
-                                <!-- Performance summary stats banner -->
-                                <div class="d-flex align-items-center justify-content-between px-3 py-2 rounded mb-2" style="background: var(--color-surface-soft); font-size: 12px;">
-                                    <div>
-                                        <span class="text-muted">Starting:</span> <strong id="chartStartingValue">৳0.00</strong> &rarr;
-                                        <span class="text-muted">Current:</span> <strong id="chartEndingValue">৳0.00</strong>
-                                    </div>
-                                    <div>
-                                        <span class="text-muted">Period Change:</span>
-                                        <span id="chartNetChange" class="fw-bold ms-1">৳0.00 (0.00%)</span>
-                                    </div>
-                                </div>
-
-                                <!-- Performance Canvas -->
-                                <div style="position: relative; height: 210px; width: 100%;">
-                                    <canvas id="analyticsPerformanceChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         WEB FEATURE 5: PORTFOLIO BENCHMARK COMPARISON
-                    =========================================== -->
-                    <div class="benchmark-section-card mb-4 p-4 rounded-3" style="background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-card);">
-                        <!-- Header with Benchmark selection & Period pills -->
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
-                            <div>
-                                <span class="text-uppercase fw-bold text-primary" style="font-size: 11px; letter-spacing: 1px;">BENCHMARK OUTPERFORMANCE & ACTIVE RETURN</span>
-                                <div class="d-flex align-items-center gap-2">
-                                    <h4 class="fw-bold mb-0" style="color: var(--color-text);">Portfolio vs Benchmark</h4>
-                                    <span id="benchmarkFallbackBadge" class="badge bg-warning-subtle text-warning border border-warning-subtle d-none" style="font-size: 11px; font-weight: 500; cursor: help;" data-bs-toggle="tooltip" title="Database historical benchmark observations were unavailable and a fallback reference model is being used.">
-                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Reference Fallback
-                                    </span>
-                                </div>
-                                <p class="text-muted mb-0" style="font-size: 13px;">
-                                    Compare cumulative returns against market benchmarks across historical timeframes.
-                                </p>
-                            </div>
-
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <!-- Benchmark Selector -->
-                                <div class="d-flex align-items-center gap-1">
-                                    <label for="benchmarkSelect" class="form-label mb-0 text-muted small fw-semibold">Benchmark:</label>
-                                    <select id="benchmarkSelect" class="form-select form-select-sm" style="min-width: 170px;">
-                                        <option value="DSEX">DSE Broad Index (DSEX)</option>
-                                        <option value="DS30">DSE 30 Blue Chip (DS30)</option>
-                                        <option value="DSES">DSE Shariah Index (DSES)</option>
-                                        <option value="DSEG">DSE Shariah Index (DSEG)</option>
-                                    </select>
-                                </div>
-
-                                <!-- Timeframe Buttons -->
-                                <div class="d-flex align-items-center gap-1" id="benchmarkTimeframeButtons">
-                                    <button type="button" class="perf-pill-btn" data-period="1M">1M</button>
-                                    <button type="button" class="perf-pill-btn" data-period="3M">3M</button>
-                                    <button type="button" class="perf-pill-btn" data-period="6M">6M</button>
-                                    <button type="button" class="perf-pill-btn" data-period="1Y">1Y</button>
-                                    <button type="button" class="perf-pill-btn active" data-period="ALL">ALL</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Insufficient Data Warning Banner (hidden when sufficient data exists) -->
-                        <div id="benchmarkInsufficientDataAlert" class="alert alert-warning d-none mb-3 py-2 px-3 small d-flex align-items-center gap-2" role="alert">
-                            <i class="bi bi-info-circle-fill fs-5 text-warning flex-shrink-0"></i>
-                            <span id="benchmarkInsufficientDataText">Insufficient historical snapshot data for the selected period.</span>
-                        </div>
-
-                        <!-- Metrics Grid: 3 KPI Cards -->
-                        <div class="row g-3 mb-4">
-                            <!-- Portfolio Return -->
-                            <div class="col-md-4">
-                                <div class="p-3 rounded-2 border h-100" style="background: var(--color-surface-soft);">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                        <span class="text-muted small fw-semibold">Portfolio Return</span>
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2" id="benchmarkPortfolioBadge">Portfolio</span>
-                                    </div>
-                                    <div class="fs-3 fw-bold mb-1" id="benchmarkPortfolioReturn">+0.00%</div>
-                                    <div class="small text-muted" style="font-size: 11px;">
-                                        <span>Start: <strong id="benchmarkPortfolioStart">৳0.00</strong></span> &rarr;
-                                        <span>End: <strong id="benchmarkPortfolioEnd">৳0.00</strong></span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Benchmark Return -->
-                            <div class="col-md-4">
-                                <div class="p-3 rounded-2 border h-100" style="background: var(--color-surface-soft);">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                        <span class="text-muted small fw-semibold" id="benchmarkLabelTitle">Benchmark Return</span>
-                                        <span class="badge bg-secondary-subtle text-secondary border px-2" id="benchmarkCodeBadge">DSEX</span>
-                                    </div>
-                                    <div class="fs-3 fw-bold mb-1 text-secondary-emphasis" id="benchmarkReturn">+0.00%</div>
-                                    <div class="small text-muted" style="font-size: 11px;">
-                                        <span>Start: <strong id="benchmarkStartVal">0.00</strong></span> &rarr;
-                                        <span>End: <strong id="benchmarkEndVal">0.00</strong></span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Difference / Outperformance -->
-                            <div class="col-md-4">
-                                <div class="p-3 rounded-2 border h-100" id="benchmarkDiffCard" style="background: var(--color-surface-soft);">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                        <span class="text-muted small fw-semibold">Outperformance / Difference</span>
-                                        <span class="badge bg-success" id="benchmarkOutperformanceBadge">Outperforming</span>
-                                    </div>
-                                    <div class="fs-3 fw-bold mb-1 text-success" id="benchmarkDifference">+0.00%</div>
-                                    <div class="small text-muted" style="font-size: 11px;" id="benchmarkDifferenceSub">
-                                        Portfolio vs Benchmark return spread
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Benchmark Comparison Chart Card -->
-                        <div class="position-relative mb-3" style="min-height: 280px; height: 320px; width: 100%;">
-                            <canvas id="benchmarkComparisonChart"></canvas>
-                            <div id="benchmarkChartEmptyState" class="d-none h-100 d-flex flex-column align-items-center justify-content-center text-muted">
-                                <i class="bi bi-graph-up fs-1 mb-2 opacity-50"></i>
-                                <p class="mb-0 small">No benchmark comparison points available for the selected timeframe.</p>
-                            </div>
-                        </div>
-
-                        <!-- Data Source & Limitation Footer Note -->
-                        <div class="p-2 px-3 rounded-2 border d-flex align-items-start gap-2 text-muted" style="background: var(--color-surface-soft); font-size: 11px;">
-                            <i class="bi bi-shield-exclamation text-primary flex-shrink-0 mt-1"></i>
-                            <div>
-                                <strong>Benchmark Source & Limitations:</strong>
-                                <span id="benchmarkLimitationNotice">
-                                    DSE Broad Index (DSEX) reference series configured for performance attribution and benchmarking. Not live market data. Periods with insufficient historical snapshot records are automatically restricted to prevent unverified interpolation.
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         ROW 3: ALLOCATIONS (SECTOR & COMPANY)
-                    =========================================== -->
-                    <div class="row g-3 mb-4">
-                        <!-- Sector Allocation -->
-                        <div class="col-lg-6">
-                            <div class="chart-container-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <h6 class="fw-bold mb-0">Sector Allocation</h6>
-                                    <span class="badge bg-secondary-subtle text-secondary border" id="badgeSectorCount">0 Sectors</span>
-                                </div>
-
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-sm-5 text-center">
-                                        <div style="position: relative; height: 180px; width: 100%;">
-                                            <canvas id="analyticsSectorChart"></canvas>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-7">
-                                        <div class="table-responsive" style="max-height: 180px; overflow-y: auto;">
-                                            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 12px;">
-                                                <thead class="table-light sticky-top">
-                                                    <tr>
-                                                        <th>Sector</th>
-                                                        <th class="text-end">Value</th>
-                                                        <th class="text-end">Weight</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="analyticsSectorTableBody">
-                                                    <!-- Dynamic rows -->
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Company Allocation -->
-                        <div class="col-lg-6">
-                            <div class="chart-container-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <h6 class="fw-bold mb-0">Company Asset Allocation</h6>
-                                    <span class="badge bg-secondary-subtle text-secondary border" id="badgeCompanyCount">0 Companies</span>
-                                </div>
-
-                                <div class="row align-items-center mb-3">
-                                    <div class="col-sm-5 text-center">
-                                        <div style="position: relative; height: 180px; width: 100%;">
-                                            <canvas id="analyticsCompanyChart"></canvas>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-7">
-                                        <div class="table-responsive" style="max-height: 180px; overflow-y: auto;">
-                                            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 12px;">
-                                                <thead class="table-light sticky-top">
-                                                    <tr>
-                                                        <th>Company</th>
-                                                        <th class="text-end">Value</th>
-                                                        <th class="text-end">Weight</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="analyticsCompanyTableBody">
-                                                    <!-- Dynamic rows -->
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         ROW 4: TOP GAINERS & TOP LOSERS
-                    =========================================== -->
-                    <div class="row g-3 mb-4">
-                        <!-- Top Gainers -->
-                        <div class="col-lg-6">
-                            <div class="analytics-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: rgba(22, 122, 74, 0.1); color: var(--color-positive);">
-                                            <i class="bi bi-arrow-up-right"></i>
-                                        </div>
-                                        <h6 class="fw-bold mb-0">Top Gainers</h6>
-                                    </div>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Unrealized Return</span>
-                                </div>
-
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>Asset</th>
-                                                <th class="text-end">Avg Cost</th>
-                                                <th class="text-end">Current Price</th>
-                                                <th class="text-end">Unrealized P/L</th>
-                                                <th class="text-end">Return</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="analyticsTopGainersBody">
-                                            <!-- Dynamic items -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Top Losers -->
-                        <div class="col-lg-6">
-                            <div class="analytics-card">
-                                <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: rgba(192, 57, 43, 0.1); color: var(--color-negative);">
-                                            <i class="bi bi-arrow-down-right"></i>
-                                        </div>
-                                        <h6 class="fw-bold mb-0">Top Losers</h6>
-                                    </div>
-                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Unrealized Return</span>
-                                </div>
-
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>Asset</th>
-                                                <th class="text-end">Avg Cost</th>
-                                                <th class="text-end">Current Price</th>
-                                                <th class="text-end">Unrealized P/L</th>
-                                                <th class="text-end">Return</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="analyticsTopLosersBody">
-                                            <!-- Dynamic items -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==========================================
-                         ROW 5: FINANCIAL MODEL & AUDIT FORMULAS
-                    =========================================== -->
-                    <div class="analytics-card mb-4">
-                        <div class="d-flex align-items-center justify-content-between" role="button" data-bs-toggle="collapse" data-bs-target="#formulaCollapse" aria-expanded="false" aria-controls="formulaCollapse">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="bi bi-calculator text-primary fs-5"></i>
-                                <div>
-                                    <h6 class="fw-bold mb-0">Authoritative Financial Calculation Model & Formulas</h6>
-                                    <small class="text-muted">Strict mathematical definitions consolidating database views and accounting logic</small>
-                                </div>
-                            </div>
-                            <i class="bi bi-chevron-down text-muted"></i>
-                        </div>
-
-                        <div class="collapse mt-3" id="formulaCollapse">
-                            <hr class="my-2">
-                            <div class="table-responsive">
-                                <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 12px;">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th style="width: 22%;">Financial Metric</th>
-                                            <th style="width: 48%;">Authoritative Mathematical Formula</th>
-                                            <th style="width: 30%;">Source / Standard</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="analyticsFormulasTableBody">
-                                        <!-- Formulas dynamically populated from backend DTO -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                </div> <!-- End #analyticsContent -->
-
+              </div>
             </div>
-        </main>
+          </div>
+        </header>
+
+        <nav class="ss-subnav" aria-label="Primary application navigation">
+          <div class="ss-subnav-inner">
+            <div class="ss-subnav-scroll">
+              <a href="index.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#overview"></use></svg><span>Overview</span></a>
+              <a href="portfolio.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#portfolio"></use></svg><span>Portfolio</span></a>
+              <a href="transactions.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#transactions"></use></svg><span>Transactions</span></a>
+              <a href="analytics.html" class="ss-nav-link active" aria-current="page"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#analytics"></use></svg><span>Analytics</span></a>
+              <a href="investment-intelligence.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#investment-intelligence"></use></svg><span>Investment Intel</span></a>
+              <a href="watchlist.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#watchlist"></use></svg><span>Watchlist</span></a>
+              <a href="company.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#companies"></use></svg><span>Companies</span></a>
+              <a href="goals.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#goals"></use></svg><span>Goals</span></a>
+              <a href="dividends.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#dividends"></use></svg><span>Dividends</span></a>
+              <a href="reports.html" class="ss-nav-link"><svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#reports"></use></svg><span>Reports</span></a>
+            </div>
+            <div class="dropdown ss-subnav-more" id="navMoreDropdown">
+              <button class="ss-nav-link dropdown-toggle" type="button" id="moreNavDropdownBtn" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+                <svg class="ss-icon" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#more"></use></svg><span>More</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end ss-subnav-menu" aria-labelledby="moreNavDropdownBtn">
+                <li><a class="dropdown-item" href="simulator.html"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#simulator"></use></svg><span>Simulator</span></a></li>
+                <li><a class="dropdown-item" href="alerts.html"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#alerts"></use></svg><span>Alerts</span></a></li>
+                <li><a class="dropdown-item" href="learning-center.html" id="navLearningCenterLink"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#learning-center"></use></svg><span>Learning Center</span></a></li>
+                <li><a class="dropdown-item" href="activity.html" id="navActivityLink"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#activity"></use></svg><span>Activity Log</span></a></li>
+                <li><a class="dropdown-item" href="settings.html"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#settings"></use></svg><span>Settings</span></a></li>
+                <li class="admin-only-nav"><hr class="dropdown-divider" /></li>
+                <li class="admin-only-nav"><a class="dropdown-item negative-text fw-semibold admin-only-nav" href="admin.html" id="adminNavTabLink"><svg class="ss-icon ss-icon-sm" aria-hidden="true"><use href="assets/icons/sharesync-icons.svg#admin"></use></svg><span>Admin Control</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <main class="ss-main ss-page-enter" id="mainContent">
+        <div class="ss-container">
+          <!-- Page Header -->
+          <section class="ss-page-header" aria-label="Portfolio analytics header">
+            <div>
+              <div class="ss-page-header-meta">
+                <p class="ss-eyebrow">Analytics Workspace</p>
+              </div>
+              <h1 class="ss-page-title">Portfolio Analytics</h1>
+              <p class="ss-section-subtitle">
+                Risk concentration, return attribution, benchmark comparison, and reconciled holdings performance.
+              </p>
+            </div>
+
+            <div class="ss-analytics-controls">
+              <label for="analyticsPortfolioSelect" class="visually-hidden">Select portfolio</label>
+              <select id="analyticsPortfolioSelect" class="form-select form-select-sm" style="min-width: 210px;">
+                <option value="">Consolidated (All Portfolios)</option>
+              </select>
+              <button type="button" id="analyticsRefreshBtn" class="ss-btn ss-btn-secondary" title="Refresh Analytics Data" aria-label="Refresh analytics data">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Loading State -->
+          <div id="analyticsLoadingState" class="ss-panel text-center py-5 mb-4">
+            <div class="spinner-border text-secondary mb-3" role="status">
+              <span class="visually-hidden">Loading analytics...</span>
+            </div>
+            <p class="text-muted mb-0">Calculating portfolio analytics and concentration metrics…</p>
+          </div>
+
+          <!-- Error State -->
+          <div id="analyticsErrorState" class="ss-panel p-4 mb-4 d-none" role="alert">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div>
+                <h2 class="ss-section-title negative-text mb-1"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Unable to Load Analytics</h2>
+                <p class="ss-section-subtitle mb-0" id="analyticsErrorMessage">An error occurred while loading portfolio metrics.</p>
+              </div>
+              <button type="button" id="analyticsRetryBtn" class="ss-btn ss-btn-secondary">Try Again</button>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="analyticsEmptyState" class="ss-panel text-center py-5 px-4 mb-4 d-none">
+            <i class="bi bi-pie-chart text-muted fs-1 d-block mb-2" aria-hidden="true"></i>
+            <h2 class="ss-section-title mb-2">No Holdings in Selected Portfolio</h2>
+            <p class="ss-section-subtitle mx-auto mb-4" style="max-width: 480px;">
+              Record BUY transactions in this portfolio to generate risk concentration, allocation, and return attribution metrics.
+            </p>
+            <a href="transactions.html?type=BUY" class="ss-btn ss-btn-primary">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> Record Buy Transaction
+            </a>
+          </div>
+
+          <!-- Main Analytics Content -->
+          <div id="analyticsContent" class="d-none">
+            <!-- Section 1: Valuation & Return Attribution -->
+            <div class="ss-analytics-section-head">
+              <div>
+                <h2 class="ss-section-title mb-0">Valuation &amp; Return Attribution</h2>
+                <p class="ss-section-subtitle mb-0">Clearly separates invested capital, unrealized P/L, realized P/L, dividends, and inflation-adjusted real return.</p>
+              </div>
+              <span id="riskConcentrationBadge" class="concentration-pill bg-success-subtle text-success border border-success-subtle">
+                <i class="bi bi-shield-check" aria-hidden="true"></i> Diversified
+              </span>
+            </div>
+
+            <section class="ss-analytics-kpi-strip ss-analytics-kpi-strip--6" aria-label="Portfolio valuation and return KPIs">
+              <article class="ss-analytics-kpi">
+                <div class="ss-metric-label">Current Portfolio Value</div>
+                <div class="ss-metric-value" id="kpiPortfolioValue">৳0.00</div>
+                <div class="ss-metric-sub">Invested: <strong class="ss-num text-body" id="kpiInvestedCapital">৳0.00</strong></div>
+              </article>
+              <article class="ss-analytics-kpi">
+                <div class="ss-metric-label">Unrealized P/L</div>
+                <div class="ss-metric-value" id="kpiUnrealizedPL">৳0.00</div>
+                <div class="ss-metric-sub">Return: <span class="badge" id="kpiUnrealizedReturnBadge">0.00%</span></div>
+              </article>
+              <article class="ss-analytics-kpi">
+                <div class="ss-metric-label">Realized P/L</div>
+                <div class="ss-metric-value" id="kpiRealizedPL">৳0.00</div>
+                <div class="ss-metric-sub">From closed SELL orders</div>
+              </article>
+              <article class="ss-analytics-kpi">
+                <div class="ss-metric-label">Dividend Income</div>
+                <div class="ss-metric-value positive-value" id="kpiDividendIncome">৳0.00</div>
+                <div class="ss-metric-sub">Yield on cost: <strong class="ss-num text-body" id="kpiDividendYield">0.00%</strong></div>
+              </article>
+              <article class="ss-analytics-kpi">
+                <div class="ss-metric-label">Total Economic Return</div>
+                <div class="ss-metric-value" id="kpiTotalReturn">৳0.00</div>
+                <div class="ss-metric-sub">Nominal: <span class="badge" id="kpiTotalReturnBadge">0.00%</span></div>
+              </article>
+              <article class="ss-analytics-kpi">
+                <div class="ss-metric-label">Real Return (Inflation-Adjusted)</div>
+                <div class="ss-metric-value" id="kpiRealReturn">৳0.00</div>
+                <div class="ss-metric-sub">
+                  Real: <span class="badge bg-secondary-subtle text-body border" id="kpiRealReturnBadge">0.00%</span>
+                  <span class="d-block mt-1" id="kpiInflationDetail">Inflation: 0.0%</span>
+                </div>
+              </article>
+            </section>
+
+            <!-- Section 2: Risk Concentration & Historical Performance -->
+            <section class="ss-analytics-row-risk" aria-label="Risk concentration and historical performance">
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title">Risk &amp; Concentration</h2>
+                    <p class="ss-section-subtitle">Herfindahl-Hirschman Index (HHI) across active holdings</p>
+                  </div>
+                  <span id="concentrationBadge" class="concentration-pill bg-success-subtle text-success border border-success-subtle">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i> Diversified
+                  </span>
+                </div>
+                <div class="ss-panel-body">
+                  <div class="ss-hhi-box">
+                    <div class="d-flex justify-content-between align-items-baseline mb-2">
+                      <span class="small fw-semibold text-muted">HHI Score</span>
+                      <span class="fw-semibold fs-5 ss-num" id="hhiScoreText">0</span>
+                    </div>
+                    <div class="hhi-gauge-bar mb-2">
+                      <div id="hhiBarFill" class="hhi-gauge-fill" style="width: 10%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 10.5px;">
+                      <span>0 Diversified</span>
+                      <span>1,500 Moderate</span>
+                      <span>2,500+ Concentrated</span>
+                    </div>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-4">
+                      <div class="price-stat-item text-center">
+                        <small class="text-muted d-block">Top 1</small>
+                        <strong id="metricTop1Weight">0.00%</strong>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="price-stat-item text-center">
+                        <small class="text-muted d-block">Top 3</small>
+                        <strong id="metricTop3Weight">0.00%</strong>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="price-stat-item text-center">
+                        <small class="text-muted d-block">Top 5</small>
+                        <strong id="metricTop5Weight">0.00%</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-between small text-muted border-top pt-2 mb-2">
+                    <span>Holdings: <strong class="text-body ss-num" id="riskTotalHoldings">0</strong> (<span id="statHoldingsCount">0</span> active)</span>
+                    <span>Sectors: <strong class="text-body ss-num" id="riskTotalSectors">0</strong> (<span id="statSectorsCount">0</span>)</span>
+                  </div>
+                  <div class="d-flex justify-content-between small text-muted">
+                    <span>Lead holding: <strong class="text-body" id="riskLargestHoldingTicker">—</strong> (<span id="riskLargestHolding">0.0%</span>)</span>
+                    <span>Lead sector: <strong class="text-body" id="riskLargestSectorName">—</strong> (<span id="riskLargestSector">0.0%</span>)</span>
+                  </div>
+                  <div class="d-flex justify-content-between small text-muted border-top pt-2 mt-2">
+                    <span>Diversification score: <strong class="text-body ss-num" id="riskDiversificationScore">0%</strong></span>
+                    <span id="riskDiversificationStatus">Diversified</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title">Historical Portfolio Performance</h2>
+                    <p class="ss-section-subtitle">Dated portfolio valuation curve (observed snapshots only)</p>
+                  </div>
+                  <div class="ss-perf-pills" id="analyticsTimeframeButtons" role="group" aria-label="Performance timeframe">
+                    <button type="button" class="perf-pill-btn" data-period="1M">1M</button>
+                    <button type="button" class="perf-pill-btn" data-period="3M">3M</button>
+                    <button type="button" class="perf-pill-btn" data-period="6M">6M</button>
+                    <button type="button" class="perf-pill-btn" data-period="1Y">1Y</button>
+                    <button type="button" class="perf-pill-btn active" data-period="ALL">ALL</button>
+                  </div>
+                </div>
+                <div class="ss-panel-body">
+                  <div class="ss-perf-banner">
+                    <div>
+                      <span class="text-muted">Start:</span> <strong class="ss-num" id="chartStartingValue">৳0.00</strong>
+                      <span class="text-muted mx-1">→</span>
+                      <span class="text-muted">End:</span> <strong class="ss-num" id="chartEndingValue">৳0.00</strong>
+                    </div>
+                    <div>
+                      <span class="text-muted">Period Change:</span>
+                      <span id="chartNetChange" class="fw-semibold ss-num ms-1">৳0.00 (0.00%)</span>
+                    </div>
+                  </div>
+                  <div class="ss-analytics-chart-box--perf">
+                    <canvas id="analyticsPerformanceChart" role="img" aria-label="Historical portfolio performance line chart"></canvas>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- Section 3: Allocation & P/L Contribution (ECharts 6.1.0) -->
+            <section class="ss-analytics-row-2" aria-label="Portfolio allocation and unrealized contribution">
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title">Sector Allocation</h2>
+                    <p class="ss-section-subtitle">Treemap sized consistently across sectors</p>
+                  </div>
+                  <span class="ss-badge ss-badge-neutral" id="badgeSectorCount">0 Sectors</span>
+                </div>
+                <div class="ss-panel-body">
+                  <div id="analyticsSectorEChart" class="ss-echarts-container ss-analytics-chart-box mb-3" role="img" aria-label="Sector allocation treemap"></div>
+                  <div class="ss-table-wrap" style="max-height: 200px; overflow-y: auto;">
+                    <table class="holdings-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Sector</th>
+                          <th scope="col" class="text-end">Value</th>
+                          <th scope="col" class="text-end">Weight</th>
+                        </tr>
+                      </thead>
+                      <tbody id="analyticsSectorTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title">Unrealized P/L Contribution</h2>
+                    <p class="ss-section-subtitle">Per-holding contribution centered at ৳0 (diverging bars)</p>
+                  </div>
+                  <span class="ss-badge ss-badge-neutral" id="badgeCompanyAllocationCount">0 Companies</span>
+                </div>
+                <div class="ss-panel-body">
+                  <div id="analyticsContributionEChart" class="ss-echarts-container ss-analytics-chart-box--tall" role="img" aria-label="Per-holding unrealized profit and loss contribution chart"></div>
+                  <div class="d-none">
+                    <span id="badgeSectorAllocationCount"></span>
+                    <canvas id="riskCompanyChart"></canvas>
+                    <canvas id="riskSectorChart"></canvas>
+                    <canvas id="analyticsSectorChart"></canvas>
+                    <canvas id="analyticsCompanyChart"></canvas>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- Section 4: Company Asset Allocation & Ranked Weights -->
+            <section class="ss-analytics-row-2" aria-label="Company allocation and top holdings">
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title">Company Asset Allocation</h2>
+                    <p class="ss-section-subtitle">Sorted holding weights (% of total portfolio)</p>
+                  </div>
+                  <span class="ss-badge ss-badge-neutral" id="badgeCompanyCount">0 Companies</span>
+                </div>
+                <div class="ss-panel-body">
+                  <div id="analyticsCompanyEChart" class="ss-echarts-container ss-analytics-chart-box mb-3" role="img" aria-label="Company allocation horizontal bar chart"></div>
+                  <div class="ss-table-wrap" style="max-height: 200px; overflow-y: auto;">
+                    <table class="holdings-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Company</th>
+                          <th scope="col" class="text-end">Value</th>
+                          <th scope="col" class="text-end">Weight</th>
+                        </tr>
+                      </thead>
+                      <tbody id="analyticsCompanyTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title">Top Holdings Ranked</h2>
+                    <p class="ss-section-subtitle">Positions ordered by current portfolio weight</p>
+                  </div>
+                  <span class="ss-badge ss-badge-neutral">By Weight</span>
+                </div>
+                <div class="ss-panel-body">
+                  <div id="riskTopHoldingsList" class="d-flex flex-column gap-2" style="max-height: 410px; overflow-y: auto;"></div>
+                </div>
+              </article>
+            </section>
+
+            <!-- Section 5: Portfolio vs Benchmark -->
+            <section class="ss-panel mb-4" aria-label="Portfolio vs benchmark comparison">
+              <div class="ss-panel-header border-bottom pb-3 mb-3">
+                <div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h2 class="ss-section-title mb-0">Portfolio vs Benchmark</h2>
+                    <span id="benchmarkFallbackBadge" class="badge bg-warning-subtle text-warning border border-warning-subtle d-none" data-bs-toggle="tooltip" title="Database historical benchmark observations were unavailable and a fallback reference model is being used.">
+                      <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Reference Fallback
+                    </span>
+                  </div>
+                  <p class="ss-section-subtitle mb-0">Compare cumulative returns against DSE market indices over matched periods.</p>
+                </div>
+
+                <div class="ss-analytics-controls">
+                  <label for="benchmarkSelect" class="visually-hidden">Select benchmark</label>
+                  <select id="benchmarkSelect" class="form-select form-select-sm" style="min-width: 185px;">
+                    <option value="DSEX">DSE Broad Index (DSEX)</option>
+                    <option value="DS30">DSE 30 Blue Chip (DS30)</option>
+                    <option value="DSES">DSE Shariah Index (DSES)</option>
+                    <option value="DSEG">DSE Shariah Index (DSEG)</option>
+                  </select>
+                  <div class="ss-perf-pills" id="benchmarkTimeframeButtons" role="group" aria-label="Benchmark timeframe">
+                    <button type="button" class="perf-pill-btn" data-period="1M">1M</button>
+                    <button type="button" class="perf-pill-btn" data-period="3M">3M</button>
+                    <button type="button" class="perf-pill-btn" data-period="6M">6M</button>
+                    <button type="button" class="perf-pill-btn" data-period="1Y">1Y</button>
+                    <button type="button" class="perf-pill-btn active" data-period="ALL">ALL</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ss-panel-body">
+                <div id="benchmarkInsufficientDataAlert" class="alert alert-warning d-none mb-3 py-2 px-3 small d-flex align-items-center gap-2" role="alert">
+                  <i class="bi bi-info-circle flex-shrink-0" aria-hidden="true"></i>
+                  <span id="benchmarkInsufficientDataText">Insufficient historical snapshot data for the selected period.</span>
+                </div>
+
+                <div class="ss-benchmark-grid">
+                  <div class="ss-benchmark-kpi">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <span class="small fw-semibold text-muted">Portfolio Return</span>
+                      <span class="ss-badge ss-badge-neutral" id="benchmarkPortfolioBadge">Portfolio</span>
+                    </div>
+                    <div class="ss-benchmark-val" id="benchmarkPortfolioReturn">+0.00%</div>
+                    <div class="small text-muted ss-num mt-1">Start: <strong id="benchmarkPortfolioStart">৳0.00</strong> → End: <strong id="benchmarkPortfolioEnd">৳0.00</strong></div>
+                  </div>
+                  <div class="ss-benchmark-kpi">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <span class="small fw-semibold text-muted" id="benchmarkLabelTitle">Benchmark Return</span>
+                      <span class="ss-badge ss-badge-neutral" id="benchmarkCodeBadge">DSEX</span>
+                    </div>
+                    <div class="ss-benchmark-val" id="benchmarkReturn">+0.00%</div>
+                    <div class="small text-muted ss-num mt-1">Start: <strong id="benchmarkStartVal">0.00</strong> → End: <strong id="benchmarkEndVal">0.00</strong></div>
+                  </div>
+                  <div class="ss-benchmark-kpi" id="benchmarkDiffCard">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <span class="small fw-semibold text-muted">Active Return Spread</span>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle" id="benchmarkOutperformanceBadge">Outperforming</span>
+                    </div>
+                    <div class="ss-benchmark-val" id="benchmarkDifference">+0.00%</div>
+                    <div class="small text-muted mt-1" id="benchmarkDifferenceSub">Portfolio vs benchmark return spread</div>
+                  </div>
+                </div>
+
+                <div class="ss-analytics-chart-box--bench mb-3">
+                  <canvas id="benchmarkComparisonChart" role="img" aria-label="Portfolio versus benchmark return chart"></canvas>
+                  <div id="benchmarkChartEmptyState" class="ss-chart-empty d-none">
+                    No benchmark comparison points available for the selected timeframe.
+                  </div>
+                </div>
+
+                <div class="ss-source-note">
+                  <i class="bi bi-info-circle flex-shrink-0 mt-1" aria-hidden="true"></i>
+                  <div>
+                    <strong>Benchmark Source &amp; Limitations:</strong>
+                    <span id="benchmarkLimitationNotice">
+                      DSE Broad Index (DSEX) reference series configured for performance attribution. Not live market data. Periods with insufficient historical snapshot records are restricted to prevent unverified interpolation.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 6: Top Gainers & Top Losers -->
+            <section class="ss-analytics-row-2" aria-label="Top gainers and losers">
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title" id="topGainersHeading">Top Gainers</h2>
+                    <p class="ss-section-subtitle">Positions with positive unrealized P/L</p>
+                  </div>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Unrealized</span>
+                </div>
+                <div class="ss-panel-body">
+                  <div class="ss-table-wrap" role="region" tabindex="0" aria-labelledby="topGainersHeading">
+                    <table class="holdings-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Asset</th>
+                          <th scope="col" class="text-end">Avg Cost</th>
+                          <th scope="col" class="text-end">Current</th>
+                          <th scope="col" class="text-end">Unrealized P/L</th>
+                          <th scope="col" class="text-end">Return</th>
+                        </tr>
+                      </thead>
+                      <tbody id="analyticsTopGainersBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+
+              <article class="ss-panel">
+                <div class="ss-panel-header">
+                  <div>
+                    <h2 class="ss-section-title" id="topLosersHeading">Top Losers</h2>
+                    <p class="ss-section-subtitle">Positions with negative unrealized P/L</p>
+                  </div>
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Unrealized</span>
+                </div>
+                <div class="ss-panel-body">
+                  <div class="ss-table-wrap" role="region" tabindex="0" aria-labelledby="topLosersHeading">
+                    <table class="holdings-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Asset</th>
+                          <th scope="col" class="text-end">Avg Cost</th>
+                          <th scope="col" class="text-end">Current</th>
+                          <th scope="col" class="text-end">Unrealized P/L</th>
+                          <th scope="col" class="text-end">Return</th>
+                        </tr>
+                      </thead>
+                      <tbody id="analyticsTopLosersBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- Section 7: Calculation Methodology & Formulas -->
+            <section class="ss-panel mb-4" aria-label="Financial formulas and methodology">
+              <button type="button" class="ss-formula-toggle" data-bs-toggle="collapse" data-bs-target="#formulaCollapse" aria-expanded="false" aria-controls="formulaCollapse">
+                <div>
+                  <h2 class="ss-section-title mb-0">Authoritative Financial Calculation Model &amp; Formulas</h2>
+                  <p class="ss-section-subtitle mb-0">Exact mathematical definitions returned by the backend analytics service</p>
+                </div>
+                <i class="bi bi-chevron-down text-muted" aria-hidden="true"></i>
+              </button>
+              <div class="collapse" id="formulaCollapse">
+                <div class="ss-panel-body border-top pt-3">
+                  <div class="ss-table-wrap">
+                    <table class="holdings-table">
+                      <thead>
+                        <tr>
+                          <th scope="col" style="width: 22%;">Financial Metric</th>
+                          <th scope="col" style="width: 48%;">Mathematical Formula</th>
+                          <th scope="col" style="width: 30%;">Source / Standard</th>
+                        </tr>
+                      </thead>
+                      <tbody id="analyticsFormulasTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
     </div>
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
-
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- ShareSync JS -->
-    <script src="js/app.js"></script>
-</body>
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+    <script src="assets/vendor/echarts/echarts.min.js"></script>
+    <script src="js/charts/echarts-theme.js?v=ga2"></script>
+    <script src="js/charts/chart-formatters.js?v=ga2"></script>
+    <script src="js/charts/chart-lifecycle.js?v=ga2"></script>
+    <script src="js/charts/portfolio-charts.js?v=ga2"></script>
+    <script src="js/charts/market-charts.js?v=ga2"></script>
+    <script src="js/charts/analytics-charts.js?v=ga2"></script>
+    <script src="js/app.js?v=ga2"></script>
+    <script src="js/shell.js?v=ga2"></script>
+  </body>
 </html>

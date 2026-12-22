@@ -146,14 +146,14 @@ Specific requirements:
 
 All four pages are migrated onto the Graphite & Atlantic design system (`css/sharesync-ui.css` + dedicated page stylesheets), horizontal navigation, self-hosted Google Sans, and hardened ECharts 6.1.0 visualization modules (strict 100% OHLC validation, null-vs-zero volume integrity, and single-metric treemap sizing). All existing forms, filters, sorting, pagination, CSV import, price history, transaction behavior, and API contracts are preserved.
 
-### Stage 3: Analytics workspace
-- Analytics
-- Investment Intelligence
-- Goals
-- Simulator
-- Reports
+### Stage 3.1: Analytics & Investment Intelligence — Implemented
+- `analytics.html` (with `css/pages/analytics.css` & `js/charts/analytics-charts.js`): migrated to Graphite & Atlantic two-tier horizontal shell; added ECharts **Sector Allocation Treemap/Bars**, **Unrealized P/L Contribution Diverging Bars** centered at `৳0`, and **Company Asset Allocation Sorted Bars**; removed Chart.js gradient from Historical Performance and updated Benchmark Comparison to Atlantic/Copper.
+- `investment-intelligence.html` (with `css/pages/investment-intelligence.css` & updated `js/investment-intelligence.js`): migrated to Graphite & Atlantic shell, removed hardcoded fake notifications & glowing score-ring shadow, replaced Chart.js tabs with ECharts **Price History**, **Moving Averages (SMA 50/200)**, and **Underwater Drawdown** charts with `shown.bs.tab` resize handling.
 
-Use the appropriate analytical chart forms from the visualization system. Do not add every chart type simply because the library supports it.
+### Stage 3.2+: Remaining Analytics & Supporting Pages
+- Goals (`goals.html`)
+- Simulator (`simulator.html`)
+- Reports (`reports.html`)
 
 ### Stage 4: Supporting/account workflows
 - Dividends

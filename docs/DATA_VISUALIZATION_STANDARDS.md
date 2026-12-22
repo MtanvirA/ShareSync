@@ -65,7 +65,14 @@ Shared reusable wrapper modules under `frontend/js/charts/`:
   - **Strict OHLC validation:** Candlestick mode requires **100%** of rows in the requested period to have finite positive `openPrice`, `highPrice`, `lowPrice`, `price` satisfying `high >= max(open, close)`, `low <= min(open, close)`, and `high >= low`. No synthetic OHLC values are generated. Incomplete series fall back to a genuine close-price line (`connectNulls: false`) with an explicit `#companyChartMeta` notice (`Close Price Only (OHLC incomplete: X/Y)`).
   - **Volume integrity:** Missing volume stays `null` (rendered as a gap, never converted to `0`); genuine `0` volume remains distinct and displays `"0"`. The volume pane is enabled only when non-zero volume exists and coverage is `>= 50%`.
 
-Future Stage 3/4 chart recommendations (not yet implemented): diverging P/L contribution bars, inline holdings sparklines, cash-flow waterfall, calendar heatmap, underwater drawdown chart, return histogram/box plot, and risk/return scatter.
+- `analytics-charts.js` — **Implemented (Analytics & Investment Intelligence):**
+  - Company Asset Allocation sorted horizontal bars (SVG).
+  - Per-holding Unrealized P/L Contribution diverging horizontal bars centered at `৳0` (SVG).
+  - Investment Intelligence Close Price line (Canvas, adaptive BDT Y-axis, `connectNulls: false`).
+  - Investment Intelligence Moving Averages `Close` / `SMA 50` / `SMA 200` (Canvas, Steel / Atlantic / Copper).
+  - Investment Intelligence Underwater Drawdown chart anchored at `0%` (Canvas, semantic Loss).
+
+Future Stage 3.2+/4 chart recommendations (not yet implemented): inline holdings sparklines, cash-flow waterfall, calendar heatmap, return histogram/box plot, and risk/return scatter.
 
 Official resources:
 - https://github.com/apache/echarts/releases/tag/6.1.0

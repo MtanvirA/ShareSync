@@ -19,13 +19,11 @@
 
 /* Reduced motion: keep color/opacity cues instantaneous and disable spatial motion */
 @media (prefers-reduced-motion: reduce) {
-  .ss-sidebar,
-  .ss-main-column,
-  .ss-sidebar-backdrop,
   .header-dropdown,
   .ss-btn,
   .primary-button,
-  .secondary-button {
+  .secondary-button,
+  .ss-nav-link {
     transition-duration: 0ms;
   }
 }

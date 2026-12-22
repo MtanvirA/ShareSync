@@ -1027,8 +1027,8 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
                 bodyColor: "#EEF2EE",
                 borderColor: isDark ? "#3B4B43" : "#202923",
                 borderWidth: 1,
-                titleFont: { family: "IBM Plex Sans, sans-serif", size: 12, weight: "600" },
-                bodyFont: { family: "IBM Plex Mono, monospace", size: 12 },
+                titleFont: { family: "Google Sans, sans-serif", size: 12, weight: "600" },
+                bodyFont: { family: "Google Sans, sans-serif", size: 12 },
                 padding: 10,
                 cornerRadius: 6,
                 displayColors: false,
@@ -1041,7 +1041,7 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
               x: {
                 grid: { display: false },
                 ticks: {
-                  font: { family: "IBM Plex Sans, sans-serif", size: 11 },
+                  font: { family: "Google Sans, sans-serif", size: 11 },
                   color: tickColor,
                   maxTicksLimit: 7
                 }
@@ -1052,7 +1052,7 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
                   drawBorder: false
                 },
                 ticks: {
-                  font: { family: "IBM Plex Mono, monospace", size: 11 },
+                  font: { family: "Google Sans, sans-serif", size: 11 },
                   color: tickColor,
                   callback: value => "৳" + (value >= 1000 ? (value / 1000).toFixed(0) + "k" : value)
                 }
@@ -1265,7 +1265,7 @@ function getSystemTheme() {
 }
 
 function getStoredThemePreference() {
-  return localStorage.getItem("sharesync_theme") || "system";
+  return localStorage.getItem("sharesync_theme") || "light";
 }
 
 function updateChartsForTheme(theme) {

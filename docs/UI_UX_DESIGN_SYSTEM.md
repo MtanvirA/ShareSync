@@ -1,141 +1,211 @@
 # ShareSync UI/UX Design System
 
-**Status:** Stage 1 foundation  
-**Design direction:** Light-first, calm financial workspace with a horizontal top navigation  
-**Typography:** Official Google Sans variable family  
+**Status:** Product direction confirmed; Stage 1 implementation pending  
+**Visual theme:** Seashell Garnet Afternoon  
+**Navigation:** Horizontal top navigation (confirmed; no left sidebar)  
+**Typography:** Google Sans  
 **Frontend:** HTML, CSS, Vanilla JavaScript, Bootstrap 5 and Chart.js
 
-## Product principles
+## 1. Product principles
 
 1. Financial clarity before decoration.
-2. A horizontal navigation bar at the top is a defining product preference. Do not replace it with a persistent left sidebar.
-3. Consistent behavior and visual language across every page.
-4. Dense financial data remains readable, scannable and accessible.
-5. Real API data only. Never fabricate market state, transactions, alerts or notifications.
-6. No emoji or photographic imagery in the product interface.
-7. Vector artwork is permitted only when it genuinely improves comprehension or a meaningful empty/help state.
+2. Keep the horizontal application navigation at the top. Do not introduce a persistent vertical sidebar.
+3. Use a distinctive, expressive color identity without turning data-heavy screens into rainbow dashboards.
+4. Real API data only. Never fabricate market state, transactions, alerts or notifications.
+5. No emoji anywhere in the product interface or visual assets.
+6. No photographic imagery, stock photos, people photography or photorealistic illustrations.
+7. Use purpose-built SVG vector icons for navigation and functional controls. Illustrations are optional and only appropriate when they improve comprehension.
 8. Preserve existing authentication, authorization, API contracts, calculations and workflows.
 9. Prefer reusable primitives and centralized tokens over page-specific overrides.
 
-## Brand and color tokens
+## 2. Brand palette: Seashell Garnet Afternoon
 
-The initial palette is provisional until browser contrast checks are complete.
+The supplied palette image contains six colored swatches. Pixel inspection confirms that the upper-middle swatch is coral pink (approximately `#F96E81`), although its printed label says `#30525C`. The label is inconsistent with the rendered swatch. The design uses the visible coral as an accent and retains `#30525C` as the deep structural color.
 
-| Token | Light value | Purpose |
+### Core colors and roles
+
+| Token | Value | Role |
 |---|---|---|
-| `--ss-canvas` | `#F7F6F2` | Main app canvas |
-| `--ss-surface` | `#FFFFFF` | Panels and inputs |
-| `--ss-surface-muted` | `#F0F1EC` | Secondary surfaces |
-| `--ss-ink` | `#202923` | Primary text |
-| `--ss-text-secondary` | `#5D6A63` | Supporting text |
-| `--ss-text-muted` | `#849087` | Metadata |
-| `--ss-border` | `#E2E6DF` | Structural borders |
-| `--ss-forest` | `#1E4D3B` | Brand action |
-| `--ss-forest-hover` | `#173E30` | Brand hover |
-| `--ss-forest-tint` | `#E8F0EB` | Selected brand surface |
-| `--ss-teal` | `#2B5B6C` | Secondary accent |
-| `--ss-teal-tint` | `#EAF0F2` | Secondary accent surface |
-| `--ss-profit` | `#168052` | Positive financial state |
-| `--ss-loss` | `#B64B46` | Negative financial state |
-| `--ss-warning` | `#946D2E` | Warning state |
+| `--ss-deep-harbor` | `#30525C` | Primary text, dark structural surfaces, high-contrast icon strokes |
+| `--ss-lagoon` | `#09A1A1` | Main brand color, active navigation, chart series, selected states |
+| `--ss-lagoon-action` | `#087F80` | Darker accessible brand action for buttons and links |
+| `--ss-steel-blue` | `#5484A4` | Secondary accent, secondary chart series, informational states |
+| `--ss-mist-blue` | `#ACC0D3` | Muted surface, selected/disabled context, chart support |
+| `--ss-dusty-rose` | `#D396A6` | Supporting accent and secondary chart series |
+| `--ss-seashell` | `#F6C992` | Warm highlights, selected filters and warning surfaces |
+| `--ss-garnet-coral` | `#F96E81` | Noticeable accent, alert/negative visual accent; not small text on white |
 
-Brand color and financial semantic colors are separate concepts. Profit/loss must never be communicated by color alone.
+### Neutral foundation
 
-## Typography
+| Token | Value | Role |
+|---|---|---|
+| `--ss-canvas` | `#FAF9F6` | Main light app background |
+| `--ss-surface` | `#FFFFFF` | Panels and controls |
+| `--ss-surface-muted` | `#F3F1EC` | Quiet secondary surface |
+| `--ss-border` | `#E5E2DA` | Structural borders |
+| `--ss-text` | `#30525C` | Primary text |
+| `--ss-text-secondary` | `#526A70` | Secondary text |
+| `--ss-text-muted` | `#718489` | Metadata |
+
+### Usage and contrast rules
+
+- Lagoon `#09A1A1` is the signature brand accent. Use the darker `#087F80` variant for normal-size text on light surfaces and primary action backgrounds.
+- Deep Harbor `#30525C` is the principal text and structural color. Use it for headings, navigation text, outlines and high-contrast icon strokes.
+- Steel Blue `#5484A4` is the secondary accent. Use it selectively, not as a second primary brand.
+- Mist Blue, Dusty Rose and Seashell are generally low-intensity surfaces, chart categories, borders or decorative accents. Do not use them for small text on white.
+- Garnet Coral `#F96E81` is for accents and visual indicators; use a darker tested garnet text token when text contrast is required.
+- Never use color alone to communicate profit/loss, warning, selection or error.
+- Validate actual color combinations against WCAG AA. The supplied palette is a brand source, not a guarantee that every foreground/background pairing is accessible.
+- Use no more than a small, consistent subset of accent colors in one chart. Never use every palette color merely because it is available.
+
+### Dark theme
+
+Design a complementary deep teal/charcoal theme rather than inverting the light palette.
+
+Suggested starting surfaces:
+- App canvas: `#17282D`
+- Main surface: `#20363C`
+- Elevated surface: `#29434A`
+- Border: `#3D5960`
+- Primary text: `#F5F5F0`
+- Secondary text: `#C1CFCD`
+
+Use Lagoon, Steel Blue, muted Coral and Seashell carefully for selected states and charts. Verify contrast for all text, badges, controls and focus indicators.
+
+## 3. Typography
 
 ### Primary typeface: Google Sans
 
-Use the official Google Sans variable font family from the Google Fonts / Google Sans Project source. Google Sans was released under the SIL Open Font License 1.1; use the official font files and include the corresponding license notice in the repository.
+Use the official Google Sans variable font family from the Google Sans Project / Google Fonts source.
 
-- Self-host the required WOFF2 files under the frontend static assets.
-- Include the full applicable OFL license text and preserve copyright notices.
-- Do not download font files from unofficial redistribution sites.
-- Do not confuse Google Sans with Product Sans. Product Sans is a separate typeface and is not the selected asset.
-- Use the variable font's supported weight and optical-size axes where available. Test small UI text, tables and headings at actual browser sizes.
-- Avoid a runtime dependency on Google Fonts or an external font CDN.
+- Official project: https://github.com/googlefonts/googlesans
+- Google Fonts family/license directory: https://github.com/google/fonts/tree/main/ofl/googlesans
+- License: SIL Open Font License 1.1.
+- Obtain official Roman WOFF2 variable assets (and italic only if actually needed).
+- Include the exact applicable OFL license and copyright notices.
+- Do not download from unofficial redistribution sites.
+- Do not confuse Google Sans with Product Sans.
+- Self-host font assets under the frontend static directory. No runtime Google Fonts CDN.
+- Use tabular numbers for financial values.
+- Keep the font's supported axes intact where practical; test the optical sizing/weight range in browser.
 
-Google Sans should be the primary interface typeface across navigation, controls, headings, body copy, labels and financial values. Use tabular numeric formatting (for example, `font-variant-numeric: tabular-nums`) for aligned financial figures. A secondary monospace font is not required for ordinary financial values.
+Google Sans is the primary face for navigation, labels, headings, forms, tables and financial values. A secondary monospace family is optional only for technical identifiers where it demonstrably improves scanning; it is not the primary financial number face.
 
-## Layout and navigation
+## 4. Layout and navigation
 
-### Desktop: horizontal top navigation is mandatory
+### Horizontal navigation is mandatory
 
-Keep the horizontal top navigation pattern already present in the application.
+The current horizontal navigation pattern is a confirmed product-owner preference. Do not add a vertical left sidebar, collapsed icon rail or off-canvas sidebar.
 
-The shell should use:
-1. A compact top utility/header row for the ShareSync brand, global company search, notifications, theme control and account menu.
-2. A horizontal primary navigation row directly beneath or integrated with that header, containing the main application destinations.
-3. The page content below the navigation.
+Preferred shell:
+1. Compact utility/header row with ShareSync brand, global company search, notifications, theme control and account menu.
+2. Horizontal primary navigation directly beneath or integrated with the header.
+3. Page content below.
 
-Do not introduce a persistent vertical left sidebar. Do not convert the application into a sidebar-first dashboard.
+Navigation groups:
+- Workspace: Overview, Portfolio, Transactions, Watchlist, Companies.
+- Analysis: Analytics, Investment Intelligence, Goals, Simulator, Reports.
+- Insights: Dividends, Alerts, Learning Center.
+- Account: Activity, Settings.
+- Administration: Admin Control, displayed only under existing role rules.
 
-Navigation may use a compact `More` menu for lower-frequency destinations, but the primary navigation must remain horizontal and easy to scan. Use a restrained active state, clear hover/focus behavior and consistent icon alignment. Do not use colored vertical bars or oversized pill backgrounds.
+Use a More menu for lower-frequency destinations instead of cramming every route into a crowded row. Keep navigation labels readable, active state obvious, and interactions consistent.
 
 ### Tablet and mobile
 
 Preserve the horizontal navigation model:
-- Allow deliberate horizontal scrolling when the available width is constrained.
-- Keep navigation labels legible and touch targets comfortable.
-- Keep the active destination visible or provide a clear way to reveal it.
-- A compact overflow/`More` menu may hold secondary destinations.
+- Deliberate horizontal scrolling of the nav strip when needed.
+- A compact More/overflow menu for secondary routes.
+- Keep active route visible or provide a simple way to reveal it.
+- Comfortable touch targets and keyboard focus.
 - Do not switch to a persistent or off-canvas vertical sidebar.
-- Keep the brand, search access and account controls usable at narrow widths.
-- Prevent whole-page horizontal overflow; only the navigation strip itself may scroll.
+- Prevent whole-page horizontal overflow; only the nav strip itself may scroll.
 
-### Spacing
+## 5. Favicon and vector icon system
 
-- Top utility/header row: approximately 64px.
-- Horizontal navigation row: approximately 48–54px.
-- Use a 4px base spacing rhythm: 4, 8, 12, 16, 20, 24, 32, 40, 48.
-- Content width and gutters adapt to viewport; avoid unnecessarily wide reading columns.
+### One shared browser favicon
 
-## Shape, borders and elevation
+Create one accurate ShareSync brand favicon in SVG format. The same favicon should be used consistently on every HTML page. A favicon is the site's brand identifier and is normally shared across all pages; it should not change to a different unrelated image for every browser tab.
+
+The brand mark should be custom, recognizable at 16px and 32px, and derived from ShareSync's identity (connected portfolio/data paths or an abstract S/link motif). It should use the Deep Harbor and Lagoon palette, with at most one small supporting Seashell or Coral detail.
+
+Deliver:
+- `frontend/favicon.svg`
+- An appropriate favicon link in every page head.
+- Optional PNG/ICO fallbacks only when they add real browser compatibility value.
+
+### Distinct SVG navigation icons
+
+Each navigation destination gets its own semantically accurate SVG icon, using one consistent visual system:
+- 24×24 viewBox.
+- Consistent stroke width (approximately 1.75–1.9).
+- Rounded caps and joins.
+- Simple geometry that remains legible at 16–20px.
+- Use `currentColor` when SVG is inline or included through a same-origin SVG sprite.
+- No emoji, emoji-like faces or decorative glyphs.
+- Icons must be understandable, not merely ornamental.
+
+Suggested icon semantics:
+- Overview: dashboard grid / overview.
+- Portfolio: portfolio case or organized holdings.
+- Transactions: opposing horizontal arrows / ledger movement.
+- Analytics: line chart with axes.
+- Watchlist: bookmark.
+- Companies: office/building.
+- Investment Intelligence: compass / analytical target.
+- Goals: target.
+- Simulator: controls/sliders or calculator.
+- Reports: document with chart.
+- Dividends: coin/receipt.
+- Alerts: bell.
+- Learning Center: open book.
+- Activity: clock/history.
+- Settings: sliders/cog.
+- Admin: shield/check.
+- Login: sign-in arrow.
+- Registration: user-plus.
+
+A single shared SVG sprite is acceptable if its external `<use>` behavior is verified in the actual supported browsers. Inline SVGs are also acceptable. Avoid a different icon family or style on each page.
+
+## 6. Shape, borders and elevation
 
 - Compact controls: 6–8px radius.
 - Standard panels: 10–12px radius.
 - Large modal surfaces: 12–14px radius.
 - Pills reserved for statuses and compact filters.
 - Structural borders take priority over shadows.
-- Shadows are subtle, short-range and used to establish layering, not decoration.
+- Shadows are subtle and used to establish layering, not as decoration.
 
-## Icons, illustrations and imagery
-
-- No emoji anywhere in the product UI, navigation, notifications, empty states, charts, buttons, labels, placeholders or illustrations.
-- No photos, stock photography, people photography, photo-realistic images, or generic raster illustrations.
-- Use the existing Bootstrap Icons consistently for interface icons unless a justified, consistent SVG icon replacement is approved.
-- Custom SVG vector artwork is permitted only where it improves understanding or creates a useful empty/help state.
-- Vector illustrations should be minimal, geometric, brand-aligned, accessible and built from the approved palette.
-- Do not use decorative illustrations in data-dense dashboard areas merely to fill space.
-- Prefer an icon, concise copy and an actionable empty state over a large illustration.
-- Never use emoji as an image-generation or icon substitute.
-
-## Components
+## 7. Components
 
 Build reusable styles for:
 - Brand/header and horizontal navigation.
-- Primary, secondary, quiet and icon buttons.
-- Text fields, selects, validation and disabled states.
-- Panels, KPI summaries and data sections.
-- Tables with aligned financial columns and responsive fallbacks.
-- Tabs, segmented controls and filters.
+- Global company search and results.
+- Notification and profile dropdowns.
+- Theme control.
+- Page headers and action groups.
+- KPI / metric presentation.
+- Panels and section headers.
+- Financial data tables.
+- Filters and segmented controls.
 - Status badges and semantic alerts.
-- Dropdowns, modals, toasts and drawers where needed for specific interactions.
+- Modals, toasts and contextual drawers.
 - Loading, empty and error states.
 - Chart wrappers, legends and tooltips.
+- Consistent SVG icon usage.
 
 Do not force every content region into a separate card.
 
-## Charts and financial data
+## 8. Charts and financial data
 
 - Remove decorative gradients from charts.
-- Use consistent solid series colors and restrained alpha fills only when helpful.
+- Use a consistent, restrained palette drawn from Lagoon, Steel Blue, Dusty Rose, Coral and other approved hues where contrast permits.
 - Preserve existing data, labels, formulas, tooltips, ranges and API bindings.
 - Ensure dark/light contrast and responsive sizing.
 - Values use consistent currency, sign, precision and tabular alignment.
 - Never animate financial values in a way that could imply live market changes.
-- Use a restrained and semantically consistent chart palette, not a rainbow.
 
-## Motion
+## 9. Motion
 
 Motion communicates state and feedback only.
 
@@ -151,7 +221,7 @@ Motion communicates state and feedback only.
 
 Prefer opacity and transform. Respect `prefers-reduced-motion`. No bounce, decorative loops, large translations or endless shimmer.
 
-## Accessibility
+## 10. Accessibility
 
 - Semantic HTML and accessible names.
 - Keyboard navigation and visible focus rings.
@@ -163,7 +233,7 @@ Prefer opacity and transform. Respect `prefers-reduced-motion`. No bounce, decor
 - Never rely on color alone for financial status.
 - Horizontal navigation must support keyboard traversal and visible focus.
 
-## Implementation guardrails
+## 11. Implementation guardrails
 
 - Preserve the current frontend stack.
 - Preserve existing DOM IDs and JavaScript integration points unless migrated with a tested equivalent.

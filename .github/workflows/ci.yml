@@ -11,15 +11,15 @@ on:
 
 jobs:
   build-and-test:
-    name: Build & Run Automated Tests
+    name: Build & Run Unit Tests
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -29,5 +29,48 @@ jobs:
       - name: Build Solution
         run: dotnet build --no-restore --configuration Release
 
-      - name: Run Automated Tests
-        run: dotnet test --no-build --configuration Release --verbosity normal --nologo
+      - name: Run Unit & In-Memory Tests
+        run: dotnet test --no-build --configuration Release --filter "Category!=MySqlIntegration" --verbosity normal --nologo
+
+  mysql-integration-tests:
+    name: MySQL Integration Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test_root_password
+          MYSQL_DATABASE: sharesync_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ptest_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Initialize Isolated Test Schema
+        run: |
+          sed -e '/^CREATE DATABASE IF NOT EXISTS sharesync/d' -e '/^USE sharesync;/d' database/mysql/01_schema.sql \
+            | mysql -h 127.0.0.1 -P 3306 -u root -ptest_root_password sharesync_test
+
+      - name: Restore Dependencies
+        run: dotnet restore
+
+      - name: Build Solution
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Run Isolated MySQL Integration Tests
+        env:
+          ConnectionStrings__MySqlTestConnection: "Server=127.0.0.1;Port=3306;Database=sharesync_test;User=root;Password=test_root_password;CharSet=utf8mb4;"
+        run: dotnet test --no-build --configuration Release --filter "Category=MySqlIntegration" --verbosity normal --nologo

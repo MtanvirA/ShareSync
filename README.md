@@ -164,7 +164,7 @@ Open your browser to: **`http://localhost:5000`**
 
 ## Automated Testing
 
-Run the automated test suite (**526 discovered tests**: **522** unit/in-memory tests + **4** isolated MySQL integration tests that explicitly skip unless `ConnectionStrings__MySqlTestConnection` targets a dedicated test database such as `sharesync_test`):
+Run the automated test suite (**526 discovered tests**: **522** unit/in-memory tests + **4** isolated `HistoricalReconciliationEngine` + EF Core/MySQL persistence integration tests that explicitly skip unless `ConnectionStrings__MySqlTestConnection` targets `sharesync_test` or `sharesync_integration_test`):
 ```powershell
 dotnet test
 ```

@@ -19,6 +19,12 @@ public sealed class MySqlIntegrationFactAttribute : FactAttribute
 {
     public const string EnvVarName = "ConnectionStrings__MySqlTestConnection";
 
+    public static readonly HashSet<string> AllowedTestDatabases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "sharesync_test",
+        "sharesync_integration_test"
+    };
+
     public MySqlIntegrationFactAttribute()
     {
         var connectionString = Environment.GetEnvironmentVariable(EnvVarName);
@@ -26,7 +32,7 @@ public sealed class MySqlIntegrationFactAttribute : FactAttribute
             || connectionString.Contains("YOUR_PASSWORD", StringComparison.OrdinalIgnoreCase)
             || connectionString.Contains("YOUR_USER", StringComparison.OrdinalIgnoreCase))
         {
-            Skip = $"MySQL integration test database not configured. Set {EnvVarName} targeting a dedicated test database (e.g. sharesync_test).";
+            Skip = $"MySQL integration test database not configured. Set {EnvVarName} targeting an allowlisted test database ({string.Join(", ", AllowedTestDatabases)}).";
             return;
         }
 
@@ -43,9 +49,9 @@ public sealed class MySqlIntegrationFactAttribute : FactAttribute
         }
 
         if (string.IsNullOrWhiteSpace(databaseName)
-            || !databaseName.Contains("test", StringComparison.OrdinalIgnoreCase))
+            || !AllowedTestDatabases.Contains(databaseName))
         {
-            Skip = $"Safety guard: {EnvVarName} must target a dedicated test database whose name contains 'test' (refusing to touch non-test database).";
+            Skip = $"Safety guard: {EnvVarName} must target an allowlisted isolated test database ({string.Join(", ", AllowedTestDatabases)}); refusing to touch '{databaseName}'.";
         }
     }
 }
@@ -64,9 +70,9 @@ public class DataImporterTests
 
         var builder = new MySqlConnectionStringBuilder(connectionString);
         if (string.IsNullOrWhiteSpace(builder.Database)
-            || !builder.Database.Contains("test", StringComparison.OrdinalIgnoreCase))
+            || !MySqlIntegrationFactAttribute.AllowedTestDatabases.Contains(builder.Database))
         {
-            throw new InvalidOperationException($"Refusing to execute integration test against non-test database '{builder.Database}'.");
+            throw new InvalidOperationException($"Refusing to execute integration test against non-allowlisted database '{builder.Database}'. Allowed: {string.Join(", ", MySqlIntegrationFactAttribute.AllowedTestDatabases)}.");
         }
 
         var optionsBuilder = new DbContextOptionsBuilder<ShareSyncDbContext>();
@@ -74,15 +80,20 @@ public class DataImporterTests
         return new ShareSyncDbContext(optionsBuilder.Options);
     }
 
-    private static async Task<(Sector Sector, Company Company)> EnsureTestCompanyAsync(ShareSyncDbContext context, string token)
+    private static async Task<(Sector Sector, Company Company)> EnsureTestCompanyAsync(
+        ShareSyncDbContext context,
+        string token,
+        Action<int> onSectorCreated,
+        Action<int> onCompanyCreated)
     {
         var sector = new Sector
         {
             SectorName = $"TEST_SECTOR_{token}",
-            Description = "Disposable sector created for isolated DataImporter integration test."
+            Description = "Disposable sector created for isolated HistoricalReconciliationEngine integration test."
         };
         context.Sectors.Add(sector);
         await context.SaveChangesAsync();
+        onSectorCreated(sector.SectorId);
 
         var ticker = $"T{token}".ToUpperInvariant();
         if (ticker.Length > 20) ticker = ticker.Substring(0, 20);
@@ -100,12 +111,15 @@ public class DataImporterTests
         };
         context.Companies.Add(company);
         await context.SaveChangesAsync();
+        onCompanyCreated(company.CompanyId);
 
         return (sector, company);
     }
 
-    private static async Task CleanupTestDataAsync(ShareSyncDbContext context, string importBatchId, int companyId, int sectorId)
+    private static async Task CleanupTestDataAsync(ShareSyncDbContext context, string importBatchId, int? companyId, int? sectorId)
     {
+        context.ChangeTracker.Clear();
+
         var histories = await context.CompanyPriceHistories
             .Where(h => h.ImportBatchId == importBatchId)
             .ToListAsync();
@@ -115,18 +129,24 @@ public class DataImporterTests
             await context.SaveChangesAsync();
         }
 
-        var company = await context.Companies.FindAsync(companyId);
-        if (company != null)
+        if (companyId.HasValue)
         {
-            context.Companies.Remove(company);
-            await context.SaveChangesAsync();
+            var company = await context.Companies.FindAsync(companyId.Value);
+            if (company != null)
+            {
+                context.Companies.Remove(company);
+                await context.SaveChangesAsync();
+            }
         }
 
-        var sector = await context.Sectors.FindAsync(sectorId);
-        if (sector != null)
+        if (sectorId.HasValue)
         {
-            context.Sectors.Remove(sector);
-            await context.SaveChangesAsync();
+            var sector = await context.Sectors.FindAsync(sectorId.Value);
+            if (sector != null)
+            {
+                context.Sectors.Remove(sector);
+                await context.SaveChangesAsync();
+            }
         }
     }
 
@@ -203,9 +223,11 @@ public class DataImporterTests
         var batchId = $"TEST_BATCH_DUP_{token}";
 
         using var context = CreateTestContext();
-        var (sector, company) = await EnsureTestCompanyAsync(context, token);
+        int? sectorId = null;
+        int? companyId = null;
         try
         {
+            var (_, company) = await EnsureTestCompanyAsync(context, token, id => sectorId = id, id => companyId = id);
             var inputs = new[]
             {
                 // Valid observation + exact duplicate (should collapse to 1 row)
@@ -236,7 +258,7 @@ public class DataImporterTests
         }
         finally
         {
-            await CleanupTestDataAsync(context, batchId, company.CompanyId, sector.SectorId);
+            await CleanupTestDataAsync(context, batchId, companyId, sectorId);
         }
     }
 
@@ -247,9 +269,11 @@ public class DataImporterTests
         var batchId = $"TEST_BATCH_OHLC_{token}";
 
         using var context = CreateTestContext();
-        var (sector, company) = await EnsureTestCompanyAsync(context, token);
+        int? sectorId = null;
+        int? companyId = null;
         try
         {
+            var (_, company) = await EnsureTestCompanyAsync(context, token, id => sectorId = id, id => companyId = id);
             var inputs = new[]
             {
                 // Valid OHLC row
@@ -282,7 +306,7 @@ public class DataImporterTests
         }
         finally
         {
-            await CleanupTestDataAsync(context, batchId, company.CompanyId, sector.SectorId);
+            await CleanupTestDataAsync(context, batchId, companyId, sectorId);
         }
     }
 
@@ -293,9 +317,11 @@ public class DataImporterTests
         var batchId = $"TEST_BATCH_ZERO_{token}";
 
         using var context = CreateTestContext();
-        var (sector, company) = await EnsureTestCompanyAsync(context, token);
+        int? sectorId = null;
+        int? companyId = null;
         try
         {
+            var (_, company) = await EnsureTestCompanyAsync(context, token, id => sectorId = id, id => companyId = id);
             var inputs = new[]
             {
                 // Valid observation
@@ -320,7 +346,7 @@ public class DataImporterTests
         }
         finally
         {
-            await CleanupTestDataAsync(context, batchId, company.CompanyId, sector.SectorId);
+            await CleanupTestDataAsync(context, batchId, companyId, sectorId);
         }
     }
 
@@ -331,9 +357,11 @@ public class DataImporterTests
         var batchId = $"TEST_BATCH_PROV_{token}";
 
         using var context = CreateTestContext();
-        var (sector, company) = await EnsureTestCompanyAsync(context, token);
+        int? sectorId = null;
+        int? companyId = null;
         try
         {
+            var (_, company) = await EnsureTestCompanyAsync(context, token, id => sectorId = id, id => companyId = id);
             var inputs = new[]
             {
                 MakeRaw(company.TickerSymbol, "2024-04-01", "210.00", "215.00", "208.00", "212.50", "9500", batchId)
@@ -354,7 +382,7 @@ public class DataImporterTests
         }
         finally
         {
-            await CleanupTestDataAsync(context, batchId, company.CompanyId, sector.SectorId);
+            await CleanupTestDataAsync(context, batchId, companyId, sectorId);
         }
     }
 }

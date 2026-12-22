@@ -2,7 +2,7 @@
 
 ShareSync incorporates an automated test suite of **526 discovered tests**:
 - **522** unit and in-memory tests (run by default without external database dependencies).
-- **4** isolated MySQL integration tests (`Category=MySqlIntegration` in `tests/ShareSync.Tests/DataImporterTests.cs`).
+- **4** isolated `HistoricalReconciliationEngine` + EF Core/MySQL persistence integration tests (`Category=MySqlIntegration` in `tests/ShareSync.Tests/DataImporterTests.cs`). These are not full end-to-end CSV import orchestration tests.
 
 ---
 
@@ -22,7 +22,7 @@ dotnet test
 ```
 
 ### Running Isolated MySQL Integration Tests
-The 4 tests in `tests/ShareSync.Tests/DataImporterTests.cs` require `ConnectionStrings__MySqlTestConnection` pointing to a dedicated test database whose name contains `test` (for safety, they refuse to run against non-test databases such as `sharesync` and are explicitly **Skipped** when unset):
+The 4 tests in `tests/ShareSync.Tests/DataImporterTests.cs` require `ConnectionStrings__MySqlTestConnection` pointing to an allowlisted isolated test database (`sharesync_test` or `sharesync_integration_test`). For safety, they refuse to run against any other database (such as `sharesync`) and are explicitly **Skipped** when unset:
 ```powershell
 $env:ConnectionStrings__MySqlTestConnection = "Server=localhost;Port=3306;Database=sharesync_test;User=YOUR_USER;Password=YOUR_PASSWORD;CharSet=utf8mb4;"
 dotnet test --filter "Category=MySqlIntegration"

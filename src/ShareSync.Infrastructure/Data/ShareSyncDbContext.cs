@@ -57,7 +57,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 1. APP_USERS
         modelBuilder.Entity<AppUser>(entity =>
         {
-            entity.ToTable("APP_USERS");
+            entity.ToTable("app_users");
             entity.HasKey(e => e.UserId).HasName("PK_APP_USERS");
 
             entity.Property(e => e.UserId)
@@ -101,7 +101,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 2. SECTORS
         modelBuilder.Entity<Sector>(entity =>
         {
-            entity.ToTable("SECTORS");
+            entity.ToTable("sectors");
             entity.HasKey(e => e.SectorId).HasName("PK_SECTORS");
 
             entity.Property(e => e.SectorId)
@@ -123,7 +123,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 3. COMPANIES
         modelBuilder.Entity<Company>(entity =>
         {
-            entity.ToTable("COMPANIES", t =>
+            entity.ToTable("companies", t =>
             {
                 t.HasCheckConstraint("CK_COMPANIES_PRICE", "CURRENT_PRICE > 0");
                 t.HasCheckConstraint("CK_COMPANIES_MARKET_CAP", "MARKET_CAP IS NULL OR MARKET_CAP >= 0");
@@ -193,7 +193,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 4. PORTFOLIOS
         modelBuilder.Entity<Portfolio>(entity =>
         {
-            entity.ToTable("PORTFOLIOS", t =>
+            entity.ToTable("portfolios", t =>
             {
                 t.HasCheckConstraint("CK_PORTFOLIOS_CURRENCY", "CURRENCY IN ('BDT', 'USD')");
             });
@@ -239,7 +239,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 5. WATCHLISTS
         modelBuilder.Entity<Watchlist>(entity =>
         {
-            entity.ToTable("WATCHLISTS");
+            entity.ToTable("watchlists");
             entity.HasKey(e => e.WatchlistId).HasName("PK_WATCHLISTS");
 
             entity.Property(e => e.WatchlistId)
@@ -276,7 +276,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 6. WATCHLIST_ITEMS
         modelBuilder.Entity<WatchlistItem>(entity =>
         {
-            entity.ToTable("WATCHLIST_ITEMS", t =>
+            entity.ToTable("watchlist_items", t =>
             {
                 t.HasCheckConstraint("CK_WATCHLIST_ITEMS_TARGET", "TARGET_PRICE IS NULL OR TARGET_PRICE > 0");
             });
@@ -310,7 +310,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 7. TRANSACTIONS
         modelBuilder.Entity<Transaction>(entity =>
         {
-            entity.ToTable("TRANSACTIONS", t =>
+            entity.ToTable("transactions", t =>
             {
                 t.HasCheckConstraint("CK_TRANSACTIONS_TYPE", "TRANSACTION_TYPE IN ('BUY', 'SELL')");
                 t.HasCheckConstraint("CK_TRANSACTIONS_QUANTITY", "QUANTITY > 0");
@@ -373,7 +373,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 8. DIVIDENDS
         modelBuilder.Entity<Dividend>(entity =>
         {
-            entity.ToTable("DIVIDENDS", t =>
+            entity.ToTable("dividends", t =>
             {
                 t.HasCheckConstraint("CK_DIVIDENDS_AMOUNT", "DIVIDEND_PER_SHARE > 0");
                 t.HasCheckConstraint("CK_DIVIDENDS_DATES", "PAYMENT_DATE >= DECLARATION_DATE");
@@ -413,7 +413,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 9. TRANSACTION_AUDIT
         modelBuilder.Entity<TransactionAudit>(entity =>
         {
-            entity.ToTable("TRANSACTION_AUDIT");
+            entity.ToTable("transaction_audit");
             entity.HasKey(e => e.AuditId).HasName("PK_TRANSACTION_AUDIT");
 
             entity.Property(e => e.AuditId)
@@ -451,7 +451,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 10. PORTFOLIO_SNAPSHOTS
         modelBuilder.Entity<PortfolioSnapshot>(entity =>
         {
-            entity.ToTable("PORTFOLIO_SNAPSHOTS", t =>
+            entity.ToTable("portfolio_snapshots", t =>
             {
                 t.HasCheckConstraint("CK_PORTFOLIO_SNAPSHOT_VALUE", "TOTAL_VALUE >= 0");
             });
@@ -487,7 +487,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 11. COMPANY_PRICE_HISTORY
         modelBuilder.Entity<CompanyPriceHistory>(entity =>
         {
-            entity.ToTable("COMPANY_PRICE_HISTORY", t =>
+            entity.ToTable("company_price_history", t =>
             {
                 t.HasCheckConstraint("CK_PRICE_HIST_PRICE", "PRICE > 0");
                 t.HasCheckConstraint("CK_PRICE_HIST_OPEN", "OPEN_PRICE IS NULL OR OPEN_PRICE > 0");
@@ -568,7 +568,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 13. ALERTS
         modelBuilder.Entity<Alert>(entity =>
         {
-            entity.ToTable("ALERTS", t =>
+            entity.ToTable("alerts", t =>
             {
                 t.HasCheckConstraint("CK_ALERTS_TYPE", "ALERT_TYPE IN ('PRICE_ABOVE', 'PRICE_BELOW', 'PORTFOLIO_VALUE_ABOVE', 'PORTFOLIO_VALUE_BELOW')");
                 t.HasCheckConstraint("CK_ALERTS_THRESHOLD", "THRESHOLD_VALUE > 0");
@@ -644,7 +644,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 13. NOTIFICATIONS
         modelBuilder.Entity<Notification>(entity =>
         {
-            entity.ToTable("NOTIFICATIONS");
+            entity.ToTable("notifications");
             entity.HasKey(e => e.NotificationId).HasName("PK_NOTIFICATIONS");
 
             entity.Property(e => e.NotificationId)
@@ -699,7 +699,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 14. PORTFOLIO_GOALS
         modelBuilder.Entity<PortfolioGoal>(entity =>
         {
-            entity.ToTable("PORTFOLIO_GOALS");
+            entity.ToTable("portfolio_goals");
             entity.HasKey(e => e.GoalId).HasName("PK_PORTFOLIO_GOALS");
 
             entity.Property(e => e.GoalId)
@@ -768,7 +768,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         modelBuilder.Entity<PortfolioHoldingView>(entity =>
         {
             entity.HasNoKey();
-            entity.ToView("VW_PORTFOLIO_HOLDINGS");
+            entity.ToView("vw_portfolio_holdings");
 
             entity.Property(e => e.PortfolioId).HasColumnName("PORTFOLIO_ID");
             entity.Property(e => e.PortfolioName).HasColumnName("PORTFOLIO_NAME");
@@ -785,7 +785,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 15. INFLATION_RATES (LF-28 Real Return Calculation)
         modelBuilder.Entity<InflationRate>(entity =>
         {
-            entity.ToTable("INFLATION_RATES", t =>
+            entity.ToTable("inflation_rates", t =>
             {
                 t.HasCheckConstraint("CK_INFLATION_RATES_YEAR", "YEAR >= 1900 AND YEAR <= 2100");
             });
@@ -825,7 +825,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 15b. CPI_INDEX_OBSERVATIONS (Monthly CPI Index Series)
         modelBuilder.Entity<CpiIndexObservation>(entity =>
         {
-            entity.ToTable("CPI_INDEX_OBSERVATIONS", t =>
+            entity.ToTable("cpi_index_observations", t =>
             {
                 t.HasCheckConstraint("CK_CPI_INDEX_POSITIVE", "CPI_INDEX > 0");
             });
@@ -869,7 +869,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 16. CURRENCY_EXCHANGE_RATES (LF-29 Multi-Currency Valuation)
         modelBuilder.Entity<CurrencyExchangeRate>(entity =>
         {
-            entity.ToTable("CURRENCY_EXCHANGE_RATES", t =>
+            entity.ToTable("currency_exchange_rates", t =>
             {
                 t.HasCheckConstraint("CK_CURRENCY_EXCHANGE_RATES_RATE", "EXCHANGE_RATE > 0");
             });
@@ -915,7 +915,7 @@ public class ShareSyncDbContext : DbContext, IApplicationDbContext
         // 17. BENCHMARK_PRICE_HISTORY (LF-30 Database-Backed Benchmark History)
         modelBuilder.Entity<BenchmarkPriceHistory>(entity =>
         {
-            entity.ToTable("BENCHMARK_PRICE_HISTORY", t =>
+            entity.ToTable("benchmark_price_history", t =>
             {
                 t.HasCheckConstraint("CK_BENCH_CLOSE", "CLOSE_VALUE > 0");
                 t.HasCheckConstraint("CK_BENCH_OPEN", "OPEN_VALUE IS NULL OR OPEN_VALUE > 0");

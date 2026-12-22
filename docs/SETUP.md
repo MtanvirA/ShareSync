@@ -62,7 +62,7 @@ Execute the unit and integration test suite:
 ```powershell
 dotnet test
 ```
-*Expected Result:* `Passed! - Failed: 0, Passed: 526, Skipped: 0, Total: 526` (4 tests in `DataImporterTests` require `ConnectionStrings__MySqlConnection` to execute live MySQL assertions).
+*Expected Result (without `ConnectionStrings__MySqlTestConnection`):* `Passed! - Failed: 0, Passed: 522, Skipped: 4, Total: 526`. The 4 skipped tests in `DataImporterTests` run in CI against a dedicated `sharesync_test` MySQL 8.0 service, or locally when `ConnectionStrings__MySqlTestConnection` is set to a test database whose name contains `test`.
 
 ### Step 5: Start the Web Application
 ```powershell

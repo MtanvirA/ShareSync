@@ -1,9 +1,101 @@
-/* ShareSync Design System — Charts & Allocation Visuals */
+/* ShareSync Design System — Charts & Data Visualization */
 
 .ss-chart-area {
   position: relative;
   height: 272px;
   width: 100%;
+}
+
+.ss-echarts-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.ss-allocation-chart {
+  width: 100%;
+  height: 230px;
+  margin-bottom: var(--ss-space-3);
+}
+
+.ss-company-echarts {
+  width: 100%;
+  height: 360px;
+}
+
+@media (max-width: 640px) {
+  .ss-company-echarts {
+    height: 290px;
+  }
+}
+
+.ss-chart-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--ss-radius-sm);
+  border: 1px solid var(--ss-border);
+  background: var(--ss-surface-muted);
+  gap: 2px;
+}
+
+.ss-chart-mode-btn {
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ss-text-secondary);
+  font-family: var(--ss-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ss-dur-btn) var(--ss-ease), color var(--ss-dur-btn) var(--ss-ease);
+}
+
+.ss-chart-mode-btn:hover {
+  color: var(--ss-ink);
+}
+
+.ss-chart-mode-btn.active {
+  background: var(--ss-surface);
+  color: var(--ss-ink);
+  box-shadow: var(--ss-shadow-xs);
+}
+
+.ss-chart-mode-btn:focus-visible {
+  outline: 2px solid var(--ss-focus-ring);
+  outline-offset: 1px;
+}
+
+.ss-chart-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--ss-radius-pill);
+  border: 1px solid var(--ss-border);
+  background: var(--ss-surface-muted);
+  color: var(--ss-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-chart-empty {
+  height: 100%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--ss-space-5);
+  color: var(--ss-text-muted);
+  font-size: 12.5px;
+  border: 1px dashed var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+  background: var(--ss-surface-muted);
 }
 
 .price-history-chart-wrapper {
@@ -25,56 +117,11 @@
   font-size: 13px;
 }
 
-/* Sector Allocation Donut */
-.allocation-visual {
-  display: flex;
-  justify-content: center;
-  padding: var(--ss-space-3) 0 var(--ss-space-4);
-}
-
-.donut {
-  width: 156px;
-  height: 156px;
-  border-radius: 50%;
-  background: var(--ss-border);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.donut-center {
-  width: 108px;
-  height: 108px;
-  border-radius: 50%;
-  background: var(--ss-surface);
-  border: 1px solid var(--ss-border);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.donut-center strong {
-  font-family: var(--ss-font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--ss-ink);
-}
-
-.donut-center span {
-  font-size: 11px;
-  color: var(--ss-text-muted);
-  margin-top: 2px;
-}
-
+/* Sector Allocation Breakdown List (accessible text companion) */
 .allocation-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .allocation-row {
@@ -83,7 +130,12 @@
   justify-content: space-between;
   gap: var(--ss-space-3);
   font-size: 12.5px;
-  padding: 2px 0;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--ss-border);
+}
+
+.allocation-row:last-child {
+  border-bottom: 0;
 }
 
 .allocation-company {
@@ -109,4 +161,11 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--ss-ink);
+}
+
+/* Legacy donut kept only for compatibility if any secondary page uses it */
+.allocation-visual {
+  display: flex;
+  justify-content: center;
+  padding: var(--ss-space-3) 0 var(--ss-space-4);
 }

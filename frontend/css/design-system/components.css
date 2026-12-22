@@ -35,17 +35,37 @@
 }
 
 .ss-btn-primary,
-.primary-button {
-  background: var(--ss-forest);
-  border: 1px solid var(--ss-forest);
-  color: var(--ss-on-forest);
+.primary-button,
+.btn-primary {
+  background-color: var(--ss-primary);
+  border-color: var(--ss-primary);
+  color: var(--ss-on-primary);
 }
 
 .ss-btn-primary:hover,
-.primary-button:hover {
-  background: var(--ss-forest-hover);
-  border-color: var(--ss-forest-hover);
-  color: var(--ss-on-forest);
+.ss-btn-primary:focus-visible,
+.primary-button:hover,
+.primary-button:focus-visible,
+.btn-primary:hover,
+.btn-primary:focus-visible,
+.btn-primary:active {
+  background-color: var(--ss-primary-hover);
+  border-color: var(--ss-primary-hover);
+  color: var(--ss-on-primary);
+}
+
+.btn-outline-primary {
+  color: var(--ss-link);
+  border-color: var(--ss-primary);
+  background-color: transparent;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-primary:active {
+  background-color: var(--ss-primary);
+  border-color: var(--ss-primary);
+  color: var(--ss-on-primary);
 }
 
 .ss-btn-secondary,

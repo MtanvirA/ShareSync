@@ -1,52 +1,56 @@
-/* ShareSync Design System — Seashell Garnet Afternoon Tokens (Light & Dark) */
+/* ShareSync Design System — Graphite & Atlantic Tokens (Light & Dark) */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
+  /* Core Graphite & Atlantic palette */
+  --ss-graphite: #20292D;        /* Structural anchor & primary ink */
+  --ss-atlantic: #285F73;        /* Primary brand accent */
+  --ss-steel: #7896A5;           /* Secondary information / data series */
+  --ss-copper: #B77A53;          /* Restrained secondary highlight */
+  --ss-porcelain: #F4F5F3;       /* Main light canvas */
+  --ss-white: #FFFFFF;           /* Surface */
+
   /* Core surfaces */
-  --ss-canvas: #FAF9F6;          /* Warm Canvas */
-  --ss-surface: #FFFFFF;         /* Surface */
-  --ss-surface-muted: #F2F4F5;
-  --ss-surface-hover: #EEF2F5;
+  --ss-canvas: #F4F5F3;
+  --ss-surface: #FFFFFF;
+  --ss-surface-muted: #ECEFED;
+  --ss-surface-hover: #E8ECEA;
 
-  /* Official Seashell Garnet Afternoon palette */
-  --ss-harbor: #30525C;          /* Deep Harbor */
-  --ss-lagoon: #09A1A1;          /* Lagoon */
-  --ss-coral: #F96E81;           /* Garnet Coral */
-  --ss-seashell: #F6C992;        /* Seashell */
-  --ss-mist: #ACC0D3;            /* Mist Blue */
-  --ss-dusty-rose: #D396A6;      /* Dusty Rose */
-  --ss-steel: #5484A4;           /* Steel Blue */
-
-  /* Accessible primary action & tints */
-  --ss-primary: #087F80;         /* Accessible Lagoon (>= 4.8:1 with white text) */
-  --ss-primary-hover: #066869;
-  --ss-primary-tint: #E6F4F4;
+  /* Primary action & tints */
+  --ss-primary: #285F73;         /* Atlantic (>= 6.7:1 with white text) */
+  --ss-primary-hover: #204D5D;
+  --ss-primary-accent: #285F73;
+  --ss-primary-tint: #E8EFF2;
   --ss-on-primary: #FFFFFF;
 
-  --ss-seashell-tint: #FDF5EA;
-  --ss-steel-tint: #EBF2F7;
+  --ss-steel-tint: #EDF2F4;
+  --ss-copper-tint: #F6EFEA;
 
-  /* Text hierarchy */
-  --ss-ink: #1D3138;             /* Deepened Harbor ink (>12:1 on canvas/surface) */
-  --ss-text-secondary: #48636D;  /* >6.1:1 on white */
-  --ss-text-muted: #5F7680;      /* >=4.7:1 on white/canvas */
+  /* Text hierarchy (WCAG AA verified on #FFFFFF and #F4F5F3) */
+  --ss-ink: #20292D;             /* >13:1 on canvas/surface */
+  --ss-text-secondary: #53636A;  /* >=5.6:1 on canvas, >=6.2:1 on white */
+  --ss-text-muted: #5B6C73;      /* >=4.9:1 on canvas, >=5.4:1 on white */
 
   /* Borders */
-  --ss-border: #DCE4EB;
-  --ss-border-strong: #ACC0D3;   /* Mist Blue */
+  --ss-border: #DCE2E0;
+  --ss-border-strong: #BFCAC7;
 
-  /* Financial semantic colors (separate from brand) */
-  --ss-profit: #0D7A66;
-  --ss-profit-tint: #E5F4F1;
-  --ss-loss: #A53E53;            /* Accessible Garnet text/status */
-  --ss-loss-tint: #FDEEEF;
-  --ss-warning: #8C5E22;
-  --ss-warning-tint: #FDF4E7;
+  /* Financial semantic colors (reserved strictly for financial meaning) */
+  --ss-profit: #147A63;          /* >=4.9:1 on white */
+  --ss-profit-tint: #E8F2EE;
+  --ss-loss: #B24B50;            /* >=4.7:1 on white */
+  --ss-loss-tint: #F7EBEB;
+  --ss-warning: #8C5C3C;         /* Accessible Copper text derivative */
+  --ss-warning-tint: #F6EFEA;
+
+  /* Link color */
+  --ss-link: #285F73;
+  --ss-link-hover: #204D5D;
 
   /* Focus ring */
-  --ss-focus-ring: rgba(8, 127, 128, 0.26);
+  --ss-focus-ring: rgba(40, 95, 115, 0.28);
 
   /* Typography (self-hosted Google Sans variable font) */
   --ss-font-sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -69,10 +73,10 @@
   --ss-radius-lg: 12px;
   --ss-radius-pill: 999px;
 
-  /* Subtle, short-range shadows */
-  --ss-shadow-xs: 0 1px 2px rgba(48, 82, 92, 0.05);
-  --ss-shadow-sm: 0 2px 6px rgba(48, 82, 92, 0.07), 0 1px 2px rgba(48, 82, 92, 0.04);
-  --ss-shadow-md: 0 8px 24px rgba(48, 82, 92, 0.10), 0 2px 6px rgba(48, 82, 92, 0.05);
+  /* Subtle, short-range shadows anchored in Graphite */
+  --ss-shadow-xs: 0 1px 2px rgba(32, 41, 45, 0.05);
+  --ss-shadow-sm: 0 2px 6px rgba(32, 41, 45, 0.07), 0 1px 2px rgba(32, 41, 45, 0.04);
+  --ss-shadow-md: 0 8px 24px rgba(32, 41, 45, 0.10), 0 2px 6px rgba(32, 41, 45, 0.05);
 
   /* Shell dimensions (two-tier horizontal navigation) */
   --ss-topbar-height: 64px;
@@ -89,16 +93,23 @@
   --ss-dur-page: 190ms;
 
   /* Scrollbar */
-  --ss-scrollbar-track: #F2F4F5;
-  --ss-scrollbar-thumb: #ACC0D3;
+  --ss-scrollbar-track: #ECEFED;
+  --ss-scrollbar-thumb: #BFCAC7;
 
-  /* Semantic aliases mapped cleanly across all Stage 1 CSS modules */
+  /* Internal CSS compatibility aliases (all point to Graphite & Atlantic) */
   --ss-forest: var(--ss-primary);
   --ss-forest-hover: var(--ss-primary-hover);
   --ss-forest-tint: var(--ss-primary-tint);
   --ss-on-forest: var(--ss-on-primary);
   --ss-teal: var(--ss-steel);
   --ss-teal-tint: var(--ss-steel-tint);
+  --ss-harbor: var(--ss-graphite);
+  --ss-lagoon: var(--ss-atlantic);
+  --ss-coral: var(--ss-loss);
+  --ss-seashell: var(--ss-copper);
+  --ss-seashell-tint: var(--ss-copper-tint);
+  --ss-mist: var(--ss-border-strong);
+  --ss-dusty-rose: var(--ss-loss-tint);
 
   /* Legacy aliases for shared JS / Bootstrap modal interop */
   --color-background: var(--ss-canvas);
@@ -134,51 +145,52 @@
   --bs-secondary-color: var(--ss-text-secondary);
   --bs-tertiary-bg: var(--ss-surface-muted);
   --bs-primary: var(--ss-primary);
-  --bs-link-color: var(--ss-primary);
-  --bs-link-hover-color: var(--ss-primary-hover);
+  --bs-link-color: var(--ss-link);
+  --bs-link-hover-color: var(--ss-link-hover);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --ss-canvas: #10191C;
-  --ss-surface: #162328;
-  --ss-surface-muted: #1E2E34;
-  --ss-surface-hover: #24363D;
+  --ss-canvas: #151C1F;
+  --ss-surface: #1D272B;
+  --ss-surface-muted: #263237;
+  --ss-surface-hover: #2B3940;
 
-  --ss-ink: #EDF3F5;
-  --ss-text-secondary: #AFC2CA;
-  --ss-text-muted: #8FA6B0;
+  --ss-ink: #E8EEF0;
+  --ss-text-secondary: #B7C4C9;
+  --ss-text-muted: #91A2A9;
 
-  --ss-border: #2A3F47;
-  --ss-border-strong: #3C5661;
+  --ss-border: #34464D;
+  --ss-border-strong: #465D66;
 
-  --ss-primary: #0A8C8D;
-  --ss-primary-hover: #0DA3A4;
-  --ss-primary-tint: #143235;
+  --ss-primary: #2D6D84;         /* Accessible button fill with white text */
+  --ss-primary-hover: #37819B;
+  --ss-primary-accent: #6FA5B7;  /* High-contrast accent text/icon on dark surfaces */
+  --ss-primary-tint: #1F343C;
   --ss-on-primary: #FFFFFF;
 
-  --ss-lagoon: #24C4C4;
-  --ss-steel: #7AA9C8;
-  --ss-steel-tint: #192B36;
-  --ss-seashell: #F6C992;
-  --ss-seashell-tint: #342A1B;
-  --ss-coral: #F96E81;
-  --ss-dusty-rose: #D396A6;
+  --ss-steel: #7896A5;
+  --ss-steel-tint: #1E2E35;
+  --ss-copper: #D19A74;
+  --ss-copper-tint: #33271F;
 
-  --ss-profit: #2BC09D;
-  --ss-profit-tint: #13312C;
-  --ss-loss: #F98494;
-  --ss-loss-tint: #391E26;
-  --ss-warning: #F6C992;
-  --ss-warning-tint: #342A1B;
+  --ss-profit: #54B99A;
+  --ss-profit-tint: #16332D;
+  --ss-loss: #E17B80;
+  --ss-loss-tint: #392024;
+  --ss-warning: #D19A74;
+  --ss-warning-tint: #33271F;
 
-  --ss-focus-ring: rgba(36, 196, 196, 0.35);
+  --ss-link: #6FA5B7;
+  --ss-link-hover: #8EBACA;
+
+  --ss-focus-ring: rgba(111, 165, 183, 0.35);
 
   --ss-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
   --ss-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.22);
   --ss-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28);
 
-  --ss-scrollbar-track: #162328;
-  --ss-scrollbar-thumb: #3C5661;
+  --ss-scrollbar-track: #1D272B;
+  --ss-scrollbar-thumb: #465D66;
 }

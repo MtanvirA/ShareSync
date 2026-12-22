@@ -111,6 +111,12 @@ Use a More menu for lower-frequency destinations. At tablet/mobile widths, prese
 
 ## 7. Favicon and vector icon inventory
 
+Starter assets have been created on the feature branch:
+- `frontend/favicon.svg` — one branded SVG favicon.
+- `frontend/assets/icons/sharesync-icons.svg` — a reusable semantic SVG symbol sprite for navigation and shared controls.
+
+Stage 1 must wire the favicon into all 18 page heads and use the SVG symbols in the redesigned horizontal navigation. Verify the sprite's external `<use>` behavior in supported browsers.
+
 A single branded `frontend/favicon.svg` should be referenced consistently by all 18 pages. Do not generate a different browser favicon for every page; the favicon identifies the ShareSync product.
 
 Every navigation destination should have its own semantically accurate SVG glyph within one consistent icon system:
@@ -161,6 +167,7 @@ Avoid card-overload. Not every module needs a border or separate surface.
 
 ### Stage 1: Foundation and three reference pages
 - Complete audit of all 18 pages and shared behavior.
+- Integrate and verify the existing favicon and SVG sprite assets.
 - Implement palette tokens, official Google Sans assets, typography, component styles, motion and SVG icon conventions.
 - Create the ShareSync favicon and page/navigation SVG icon set.
 - Preserve and redesign horizontal top navigation.

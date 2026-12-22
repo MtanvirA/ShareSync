@@ -58,8 +58,9 @@ Performance line chart uses solid strokes (`#0D7A66` / `#A53E53` light; `#2BC09D
 
 ## 4. Navigation & CSS Architecture
 - **Entry point:** `frontend/css/sharesync-ui.css` importing `design-system/{tokens,typography,base,layout,navigation,components,forms,tables,charts,motion,utilities}.css`.
-- **Page styles:** `frontend/css/pages/dashboard.css`, `frontend/css/pages/auth.css`.
-- **Legacy stylesheet:** `frontend/css/style.css` kept untouched for the 15 unmigrated pages.
+- **Page styles:** `frontend/css/pages/{dashboard,auth,portfolio,transactions,watchlist,company}.css`.
+- **Stage 2 shared primitives added:** `.form-hidden`, `.close-form-button`, `.metric-list`/`.metric-row`, `.activity-list`/`.activity-item`/`.activity-icon`, `.input-with-prefix`, `.form-actions`, `.positive-value`/`.negative-value`.
+- **Legacy stylesheet:** `frontend/css/style.css` kept untouched for the 11 unmigrated pages.
 - **Two-tier horizontal header:**
   - Row 1 (`.ss-topbar`, `64px`): ShareSync logo (`favicon.svg`), search (`#search`), theme toggle, real notifications (`#notifications`), profile menu.
   - Row 2 (`.ss-subnav`, `48px`): `Overview`, `Portfolio`, `Transactions`, `Analytics`, `Investment Intel`, `Watchlist`, `Companies`, `Goals`, `Dividends`, `Reports`, plus `More` dropdown (`Simulator`, `Alerts`, `Learning Center`, `Activity Log`, `Settings`, role-gated `Admin Control`).

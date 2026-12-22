@@ -39,8 +39,8 @@
     />
 
     <!-- ShareSync Design System (Stage 1) -->
-    <link rel="stylesheet" href="css/sharesync-ui.css?v=sga1" />
-    <link rel="stylesheet" href="css/pages/dashboard.css?v=sga1" />
+    <link rel="stylesheet" href="css/sharesync-ui.css?v=ga1" />
+    <link rel="stylesheet" href="css/pages/dashboard.css?v=ga1" />
   </head>
 
   <body>
@@ -426,18 +426,19 @@
               <div class="ss-panel-header">
                 <div>
                   <h2 class="ss-section-title">Portfolio allocation</h2>
-                  <p class="ss-section-subtitle" id="dashboardAllocationSubtitle">By sector market value</p>
+                  <p class="ss-section-subtitle" id="dashboardAllocationSubtitle">
+                    By sector market value · <strong id="dashboardHoldingsCount">0</strong> <span id="dashboardHoldingsLabel">holdings</span>
+                  </p>
+                </div>
+                <div class="ss-chart-mode-toggle" id="allocationViewToggle" role="group" aria-label="Allocation chart view">
+                  <button type="button" class="ss-chart-mode-btn active" data-alloc-mode="treemap" aria-pressed="true">Treemap</button>
+                  <button type="button" class="ss-chart-mode-btn" data-alloc-mode="bars" aria-pressed="false">Bars</button>
                 </div>
               </div>
 
               <div class="ss-panel-body">
-                <div class="allocation-visual">
-                  <div class="donut" id="dashboardDonut" role="img" aria-label="Sector allocation donut chart">
-                    <div class="donut-center">
-                      <strong id="dashboardHoldingsCount">0</strong>
-                      <span id="dashboardHoldingsLabel">holdings</span>
-                    </div>
-                  </div>
+                <div class="ss-echarts-container ss-allocation-chart" id="dashboardAllocationChart" role="img" aria-label="Portfolio sector allocation chart">
+                  <div class="ss-chart-empty">Loading allocation…</div>
                 </div>
                 <div class="allocation-list" id="dashboardAllocationList">
                   <div class="text-muted text-center py-2">Loading allocation…</div>
@@ -601,7 +602,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/app.js?v=sga1"></script>
-    <script src="js/shell.js?v=sga1"></script>
+    <script src="assets/vendor/echarts/echarts.min.js"></script>
+    <script src="js/charts/echarts-theme.js?v=ga1"></script>
+    <script src="js/charts/chart-formatters.js?v=ga1"></script>
+    <script src="js/charts/chart-lifecycle.js?v=ga1"></script>
+    <script src="js/charts/portfolio-charts.js?v=ga1"></script>
+    <script src="js/app.js?v=ga1"></script>
+    <script src="js/shell.js?v=ga1"></script>
   </body>
 </html>

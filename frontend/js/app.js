@@ -984,10 +984,10 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
 
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
         const isUp = (perf.netChange || 0) >= 0;
-        const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
-        const fillColor = isUp ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)") : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
-        const gridColor = isDark ? "rgba(237, 243, 245, 0.07)" : "rgba(48, 82, 92, 0.07)";
-        const tickColor = isDark ? "#8FA6B0" : "#5F7680";
+        const strokeColor = isUp ? (isDark ? "#54B99A" : "#147A63") : (isDark ? "#E17B80" : "#B24B50");
+        const fillColor = isUp ? (isDark ? "rgba(84, 185, 154, 0.10)" : "rgba(20, 122, 99, 0.08)") : (isDark ? "rgba(225, 123, 128, 0.10)" : "rgba(178, 75, 80, 0.08)");
+        const gridColor = isDark ? "rgba(232, 238, 240, 0.08)" : "rgba(32, 41, 45, 0.08)";
+        const tickColor = isDark ? "#91A2A9" : "#5B6C73";
         const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         const ctx = canvas.getContext("2d");
@@ -1022,10 +1022,10 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: isDark ? "#1E2E34" : "#1D3138",
-                titleColor: "#FFFFFF",
-                bodyColor: "#EDF3F5",
-                borderColor: isDark ? "#3C5661" : "#30525C",
+                backgroundColor: isDark ? "#1D272B" : "#20292D",
+                titleColor: "#F4F5F3",
+                bodyColor: "#E8EEF0",
+                borderColor: isDark ? "#465D66" : "#34464D",
                 borderWidth: 1,
                 titleFont: { family: "Google Sans, sans-serif", size: 12, weight: "600" },
                 bodyFont: { family: "Google Sans, sans-serif", size: 12 },
@@ -1062,8 +1062,9 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
         });
       }
 
-      // 3. Sector Allocation Donut
+      // 3. Sector Allocation — ECharts Treemap / Sorted Horizontal Bar (Graphite & Atlantic)
       const donut = document.getElementById("dashboardDonut");
+      const allocChartEl = document.getElementById("dashboardAllocationChart");
       const holdingsCountEl = document.getElementById("dashboardHoldingsCount");
       const holdingsLabelEl = document.getElementById("dashboardHoldingsLabel");
       const allocListEl = document.getElementById("dashboardAllocationList");
@@ -1072,23 +1073,48 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
       if (holdingsLabelEl) holdingsLabelEl.textContent = summary.holdingsCount === 1 ? "holding" : "holdings";
 
       const sectors = d.sectorAllocation || [];
-      const palette = ["#30525C", "#09A1A1", "#5484A4", "#F6C992", "#F96E81", "#D396A6", "#ACC0D3", "#087F80", "#A53E53"];
+      window._lastDashboardSectors = sectors;
+      const isDarkAlloc = document.documentElement.getAttribute("data-theme") === "dark";
+      const palette = window.ShareSyncCharts && window.ShareSyncCharts.theme
+        ? window.ShareSyncCharts.theme.getThemeTokens(isDarkAlloc).allocationPalette
+        : ["#285F73", "#4B7C8F", "#20292D", "#7896A5", "#B77A53", "#3A6E82", "#61757D", "#8D6D58", "#527D8C"];
+
+      const currentAllocMode = window._dashboardAllocMode || "auto";
+      if (allocChartEl && window.ShareSyncCharts && window.ShareSyncCharts.portfolio) {
+        const res = window.ShareSyncCharts.portfolio.renderPortfolioAllocation(allocChartEl, sectors, { mode: currentAllocMode });
+        const toggleWrap = document.getElementById("allocationViewToggle");
+        if (toggleWrap && !toggleWrap.dataset.bound) {
+          toggleWrap.dataset.bound = "true";
+          toggleWrap.addEventListener("click", (evt) => {
+            const btn = evt.target.closest("[data-alloc-mode]");
+            if (!btn) return;
+            const nextMode = btn.dataset.allocMode;
+            window._dashboardAllocMode = nextMode;
+            toggleWrap.querySelectorAll("[data-alloc-mode]").forEach((b) => {
+              const isActive = b.dataset.allocMode === nextMode;
+              b.classList.toggle("active", isActive);
+              b.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+            window.ShareSyncCharts.portfolio.renderPortfolioAllocation(allocChartEl, window._lastDashboardSectors || [], { mode: nextMode });
+          });
+        }
+        if (toggleWrap && res && (res.mode === "treemap" || res.mode === "bars")) {
+          toggleWrap.querySelectorAll("[data-alloc-mode]").forEach((b) => {
+            const isActive = b.dataset.allocMode === res.mode;
+            b.classList.toggle("active", isActive);
+            b.setAttribute("aria-pressed", isActive ? "true" : "false");
+          });
+        }
+      }
 
       if (allocListEl) {
         if (sectors.length === 0) {
-          if (donut) donut.style.background = "var(--ss-border, #E2E6DF)";
-          allocListEl.innerHTML = `<div class="text-center text-muted py-3">No sector allocations yet.</div>`;
+          if (donut) donut.style.background = "var(--ss-border, #DCE2E0)";
+          allocListEl.innerHTML = `<div class="text-center text-muted py-2">No sector allocations yet.</div>`;
         } else {
-          let gradientParts = [];
-          let currentPct = 0;
           let rowsHtml = "";
-
           sectors.forEach((sec, idx) => {
             const color = palette[idx % palette.length];
-            const nextPct = currentPct + Number(sec.allocationPercentage || 0);
-            gradientParts.push(`${color} ${currentPct.toFixed(1)}% ${nextPct.toFixed(1)}%`);
-            currentPct = nextPct;
-
             rowsHtml += `
               <div class="allocation-row">
                 <span class="allocation-company">
@@ -1099,10 +1125,6 @@ const unrealizedPLEl = document.getElementById("dashboardUnrealizedPL");
               </div>
             `;
           });
-
-          if (donut) {
-            donut.style.background = `conic-gradient(${gradientParts.join(", ")})`;
-          }
           allocListEl.innerHTML = rowsHtml;
         }
       }
@@ -1287,13 +1309,13 @@ function updateChartsForTheme(theme) {
         const lastVal = ds.data[ds.data.length - 1] || 0;
         const isUp = lastVal >= firstVal;
 
-        const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
-        const fillColor = isUp ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)") : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
+        const strokeColor = isUp ? (isDark ? "#54B99A" : "#147A63") : (isDark ? "#E17B80" : "#B24B50");
+        const fillColor = isUp ? (isDark ? "rgba(84, 185, 154, 0.10)" : "rgba(20, 122, 99, 0.08)") : (isDark ? "rgba(225, 123, 128, 0.10)" : "rgba(178, 75, 80, 0.08)");
 
         ds.borderColor = strokeColor;
         ds.backgroundColor = fillColor;
         ds.pointBackgroundColor = strokeColor;
-        ds.pointBorderColor = isDark ? "#162328" : "#FFFFFF";
+        ds.pointBorderColor = isDark ? "#1D272B" : "#FFFFFF";
       }
       if (portfolioChart.options?.scales?.x) {
         if (portfolioChart.options.scales.x.ticks) portfolioChart.options.scales.x.ticks.color = textColor;
@@ -1303,8 +1325,8 @@ function updateChartsForTheme(theme) {
         if (portfolioChart.options.scales.y.grid) portfolioChart.options.scales.y.grid.color = gridColor;
       }
       if (portfolioChart.options?.plugins?.tooltip) {
-        portfolioChart.options.plugins.tooltip.backgroundColor = isDark ? "#1E2E34" : "#1D3138";
-        portfolioChart.options.plugins.tooltip.borderColor = isDark ? "#3C5661" : "#30525C";
+        portfolioChart.options.plugins.tooltip.backgroundColor = isDark ? "#1D272B" : "#20292D";
+        portfolioChart.options.plugins.tooltip.borderColor = isDark ? "#465D66" : "#34464D";
         portfolioChart.options.plugins.tooltip.borderWidth = 1;
       }
       portfolioChart.update();
@@ -1423,6 +1445,7 @@ function applyTheme(themeChoice) {
   }
 
   updateChartsForTheme(effectiveTheme);
+  window.dispatchEvent(new CustomEvent("sharesync:themechange", { detail: { theme: effectiveTheme } }));
 }
 
 function setThemePreference(newChoice) {
@@ -6685,10 +6708,10 @@ function renderPriceHistoryChart(history, period, isUp) {
   if (!canvas) return;
 
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
+  const strokeColor = isUp ? (isDark ? "#54B99A" : "#147A63") : (isDark ? "#E17B80" : "#B24B50");
   const fillColor = isUp
-    ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)")
-    : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
+    ? (isDark ? "rgba(84, 185, 154, 0.10)" : "rgba(20, 122, 99, 0.08)")
+    : (isDark ? "rgba(225, 123, 128, 0.10)" : "rgba(178, 75, 80, 0.08)");
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ctx = canvas.getContext("2d");
@@ -7260,14 +7283,46 @@ async function loadCompanyDetailChart(companyId, period) {
 }
 
 function renderCompanyPriceChartCanvas(history, period, isUp) {
+  const echartsContainer = document.getElementById("companyMarketChart");
+  const metaBadge = document.getElementById("companyChartMeta");
   const canvas = document.getElementById("companyPriceHistoryCanvas");
+
+  // Prototype 2: ECharts OHLC Candlestick + Volume (with honest close-only line fallback)
+  if (echartsContainer && window.ShareSyncCharts && window.ShareSyncCharts.market && typeof window.echarts !== "undefined") {
+    echartsContainer.classList.remove("d-none");
+    if (canvas) canvas.classList.add("d-none");
+    if (companyDetailChartInstance) {
+      companyDetailChartInstance.destroy();
+      companyDetailChartInstance = null;
+    }
+
+    const result = window.ShareSyncCharts.market.renderCompanyMarketChart(echartsContainer, history, period);
+    if (metaBadge) {
+      const modeLabel =
+        result.mode === "candlestick-volume"
+          ? "OHLC + Volume"
+          : result.mode === "candlestick"
+            ? "OHLC"
+            : "Close Price Only";
+      const latestText = result.lastRecordedAt
+        ? ` · Latest: ${window.ShareSyncCharts.formatters.formatFullDate(result.lastRecordedAt)}`
+        : "";
+      metaBadge.textContent = `${modeLabel}${latestText}`;
+      metaBadge.classList.remove("d-none");
+    }
+    return;
+  }
+
+  // Fallback to Chart.js if ECharts bundle is not loaded on this view
+  if (echartsContainer) echartsContainer.classList.add("d-none");
+  if (canvas) canvas.classList.remove("d-none");
   if (!canvas) return;
 
   const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  const strokeColor = isUp ? (isDark ? "#2BC09D" : "#0D7A66") : (isDark ? "#F96E81" : "#A53E53");
+  const strokeColor = isUp ? (isDark ? "#54B99A" : "#147A63") : (isDark ? "#E17B80" : "#B24B50");
   const fillColor = isUp
-    ? (isDark ? "rgba(43, 192, 157, 0.10)" : "rgba(13, 122, 102, 0.08)")
-    : (isDark ? "rgba(249, 110, 129, 0.10)" : "rgba(165, 62, 83, 0.08)");
+    ? (isDark ? "rgba(84, 185, 154, 0.10)" : "rgba(20, 122, 99, 0.08)")
+    : (isDark ? "rgba(225, 123, 128, 0.10)" : "rgba(178, 75, 80, 0.08)");
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ctx = canvas.getContext("2d");

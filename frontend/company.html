@@ -26,8 +26,8 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="css/sharesync-ui.css?v=sga2" />
-    <link rel="stylesheet" href="css/pages/company.css?v=sga2" />
+    <link rel="stylesheet" href="css/sharesync-ui.css?v=ga1" />
+    <link rel="stylesheet" href="css/pages/company.css?v=ga1" />
   </head>
 
   <body>
@@ -222,7 +222,10 @@
                 <article class="ss-panel">
                   <div class="ss-panel-header">
                     <div>
-                      <h2 class="ss-section-title">Market Price History</h2>
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h2 class="ss-section-title mb-0">Market Price History</h2>
+                        <span class="ss-chart-meta-pill d-none" id="companyChartMeta"></span>
+                      </div>
                       <p class="ss-section-subtitle">Historical valuation trends over time</p>
                     </div>
                     <div class="timeframe-btn-group" id="companyTimeframeButtons">
@@ -255,7 +258,8 @@
                         <p class="text-muted small mb-0">Historical records for this timeframe will be collected during DSE synchronization.</p>
                       </div>
                       <div class="ss-company-chart-area" id="companyChartContainer">
-                        <canvas id="companyPriceHistoryCanvas" role="img" aria-label="Company historical price chart"></canvas>
+                        <div id="companyMarketChart" class="ss-echarts-container ss-company-echarts" role="img" aria-label="Company historical OHLC candlestick and volume chart"></div>
+                        <canvas id="companyPriceHistoryCanvas" class="d-none" role="img" aria-label="Company historical price chart"></canvas>
                       </div>
                     </div>
                   </div>
@@ -416,7 +420,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/app.js?v=sga2"></script>
-    <script src="js/shell.js?v=sga2"></script>
+    <script src="assets/vendor/echarts/echarts.min.js"></script>
+    <script src="js/charts/echarts-theme.js?v=ga1"></script>
+    <script src="js/charts/chart-formatters.js?v=ga1"></script>
+    <script src="js/charts/chart-lifecycle.js?v=ga1"></script>
+    <script src="js/charts/market-charts.js?v=ga1"></script>
+    <script src="js/app.js?v=ga1"></script>
+    <script src="js/shell.js?v=ga1"></script>
   </body>
 </html>

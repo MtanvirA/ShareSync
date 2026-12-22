@@ -1,7 +1,7 @@
 # ShareSync Data Visualization Standards
 
 **Design system:** Graphite & Atlantic  
-**Proposed engine:** Apache ECharts 6.1.0, subject to prototype approval  
+**Visualization engine:** Apache ECharts 6.1.0 (self-hosted at `frontend/assets/vendor/echarts/echarts.min.js`, `1,121,883` bytes raw, Apache License 2.0 + `NOTICE` preserved)  
 **Existing engine:** Chart.js remains during staged migration
 
 ## 1. Purpose
@@ -52,9 +52,16 @@ Most charts should use one primary series plus a secondary neutral series. Reser
 
 Chart surface is transparent or the surrounding neutral surface. Gridlines are sparse and subtle. Axes are only as visible as needed to understand scale. Use direct labels where practical. No gradient areas, glow, 3D, neon, excessive animation or ornamental borders.
 
-## 4. Apache ECharts adoption gate
+## 4. Apache ECharts adoption gate (Prototype Results)
 
-Apache ECharts 6.1.0 is the proposed common engine. It supports the required chart forms (including candlestick, treemap, heatmap, boxplot, bar, line and scatter) and Canvas/SVG renderers.
+Apache ECharts 6.1.0 (`echarts@6.1.0`, Apache License 2.0) is self-hosted without a bundler at `frontend/assets/vendor/echarts/echarts.min.js` (`1,121,883` bytes raw; `LICENSE` and `NOTICE` included).
+
+Shared reusable wrapper modules under `frontend/js/charts/`:
+- `echarts-theme.js` — Graphite & Atlantic light/dark semantic palettes & muted non-rainbow allocation ladder.
+- `chart-formatters.js` — BDT (`৳`), compact lakh/crore, percentage, volume, and date formatters.
+- `chart-lifecycle.js` — Duplicate-instance prevention, `ResizeObserver` throttling, theme-sync mutation observer, `prefers-reduced-motion`, and disposal.
+- `portfolio-charts.js` — **Prototype 1:** Portfolio Allocation **Treemap** (SVG renderer) with automatic and user-toggleable **Sorted Horizontal Bar** fallback.
+- `market-charts.js` — **Prototype 2:** Company **OHLC Candlestick + Volume** pane (Canvas renderer) using genuine MySQL `company_price_history` records (`84,561 / 84,561` rows contain full OHLC; `81,858` rows contain volume), with honest close-price line fallback when OHLC is absent.
 
 Official resources:
 - https://github.com/apache/echarts/releases/tag/6.1.0

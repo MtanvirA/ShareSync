@@ -1,11 +1,11 @@
 # ShareSync UI/UX Design System
 
-**Status:** Stage 1 foundation implemented; Graphite & Atlantic visual direction approved for the next redesign iteration  
+**Status:** Graphite & Atlantic implemented on Stage 1 & 2 pages; ECharts 6.1.0 prototypes live on Dashboard and Company Profile  
 **Design direction:** Quiet, technical financial workspace with strong data hierarchy  
 **Navigation:** Two-tier horizontal top navigation  
 **Typography:** Official self-hosted Google Sans (SIL OFL 1.1)  
-**Visualization direction:** Data-first, chart-form chosen by analytical question; ECharts 6.1.0 proposed as the standard visualization engine after controlled prototypes  
-**Frontend:** HTML5, CSS3, Vanilla JavaScript, Bootstrap 5.3.8, existing Chart.js during staged migration
+**Visualization direction:** Data-first, chart-form chosen by analytical question; Apache ECharts 6.1.0 self-hosted (`1.07 MB` raw / `1,121,883` bytes, Apache 2.0)  
+**Frontend:** HTML5, CSS3, Vanilla JavaScript, Bootstrap 5.3.8, self-hosted ECharts 6.1.0, existing Chart.js during staged migration
 
 ## 1. Product Principles
 
@@ -47,7 +47,7 @@ The Seashell Garnet Afternoon palette is retired as the primary interface color 
 | `--ss-surface-hover` | `#E8ECEA` |
 | `--ss-ink` | `#20292D` |
 | `--ss-text-secondary` | `#53636A` |
-| `--ss-text-muted` | `#66777E` |
+| `--ss-text-muted` | `#5B6C73` |
 | `--ss-border` | `#DCE2E0` |
 | `--ss-primary` | `#285F73` |
 | `--ss-primary-hover` | `#204D5D` |

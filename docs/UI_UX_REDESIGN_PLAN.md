@@ -78,7 +78,15 @@ The current branch must be rechecked before any further work. Do not assume a co
 ### Stage 2 Core Investing Pages Migrated
 
 - `portfolio.html`, `transactions.html`, `watchlist.html`, and `company.html` have been migrated off legacy `css/style.css` onto the shared two-tier horizontal shell (`css/sharesync-ui.css` + dedicated `css/pages/{portfolio,transactions,watchlist,company}.css` stylesheets).
-- All existing DOM IDs, API integrations, 4-step CSV import wizard, forms, modals, filters, sorting, pagination, and charts are preserved and browser-verified across 5 viewports; currently using the Stage 1 token values and ready for the Graphite & Atlantic palette/visualization update.
+- All existing DOM IDs, API integrations, 4-step CSV import wizard, forms, modals, filters, sorting, pagination, and charts are preserved and browser-verified across 5 viewports.
+
+### Graphite & Atlantic + ECharts 6.1.0 Visual System Revision
+
+- Replaced Seashell Garnet Afternoon tokens in `frontend/css/design-system/tokens.css`, `frontend/favicon.svg`, and Chart.js configs in `frontend/js/app.js` with **Graphite & Atlantic** light/dark semantic tokens (including WCAG AA muted text `#5B6C73` in light mode and `#6FA5B7` high-contrast accent in dark mode).
+- Self-hosted **Apache ECharts 6.1.0** (`frontend/assets/vendor/echarts/echarts.min.js`, `1,121,883` bytes raw, Apache 2.0 `LICENSE` + `NOTICE`).
+- Created reusable visualization modules in `frontend/js/charts/` (`echarts-theme.js`, `chart-formatters.js`, `chart-lifecycle.js`, `portfolio-charts.js`, `market-charts.js`).
+- Implemented both real-data prototypes: **Portfolio Allocation Treemap + Sorted Horizontal Bar toggle** on `index.html`, and **Company OHLC Candlestick + Volume** on `company.html` (`84,561 / 84,561` DB rows have genuine OHLC; `81,858` have volume).
+- Fixed Bootstrap `.btn-primary` override (`Record BUY` now uses Atlantic `#285F73`) and added `appearance: none` custom SVG chevron styling on `<select>` controls.
 
 ## 5. New Visualization System Workstream
 
